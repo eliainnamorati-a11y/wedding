@@ -71,7 +71,7 @@ TIERS = [
 ]
 
 
-def img_tag(path_from_root: str, rel: str, alt: str, css_class: str = '', version: str = '3') -> str:
+def img_tag(path_from_root: str, rel: str, alt: str, css_class: str = '', version: str = '4') -> str:
     cls = f' class="{css_class}"' if css_class else ''
     web_src = f'/{path_from_root}?v={version}'
     local_src = f'{rel}{path_from_root}?v={version}'
@@ -225,12 +225,19 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
     vat_top = img_tag('assets/images/invitation/botanical_vatican_top.png', rel, '', 'botanical-arch-img')
     vat_bot = img_tag('assets/images/invitation/botanical_vatican_bottom.png', rel, '', 'botanical-arch-img')
     cross_img = img_tag('assets/images/invitation/vatican_cross_gold.png', rel, '', 'vatican-cross-img')
-    vat_map = img_tag(
-        'assets/images/vatican_arrival_map.jpg',
+    st_peters_sketch = img_tag(
+        'assets/images/st_peters_illustration.png',
         rel,
-        "Arrival Map for Ingresso del Petriano at St Peter's Basilica, Vatican City",
-        'vatican-map-img',
-        version='3'
+        "Architectural illustration of St Peter's Basilica, Vatican City",
+        'venue-sketch-img',
+        version='1'
+    )
+    villa_sketch = img_tag(
+        'assets/images/villa_aurelia_illustration.png',
+        rel,
+        'Architectural illustration of Villa Aurelia, Rome',
+        'venue-sketch-img',
+        version='1'
     )
     ed_gold = img_tag('assets/images/invitation/ed_monogram_gold.png', rel, 'E &amp; D Monogram', 'ed-monogram-img')
 
@@ -270,14 +277,6 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
               <div class="event-address">St Peter's Basilica, Vatican City</div>
 
               <div class="editorial-note">
-                <div class="editorial-kicker">Arrival</div>
-                <p class="editorial-text">
-                  <strong>Please arrive by 3:00 PM</strong> at <strong>Ingresso del Petriano <span class="gold-star">&starf;</span></strong>
-                  (Piazza del Sant'Uffizio, 00193 Rome). Late entry is not possible for Vatican security reasons; our hosts will greet and guide you to the Chapel.
-                </p>
-              </div>
-
-              <div class="editorial-note">
                 <div class="editorial-kicker">Dress Code</div>
                 <p class="editorial-text">
                   <strong>Formal Attire</strong><br>
@@ -287,15 +286,13 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
               </div>
             </div>
 
-            <div class="vatican-map-wrap">
-              {vat_map}
+            <div class="secondary-links">
+              <a href="{web_guide}" onclick="this.href=location.protocol==='file:'?'{local_guide}':'{web_guide}'" class="editorial-text-link">Vatican Arrival Information &amp; Map &rarr;</a>
             </div>
 
-            <div class="secondary-links secondary-links-inline">
-              <a href="https://www.google.com/maps/search/?api=1&amp;query=41.9011,12.4561" target="_blank" rel="noopener" class="editorial-text-link">Entrance Pin on Maps</a>
-              <span class="link-dot" aria-hidden="true">&middot;</span>
-              <a href="{web_guide}" onclick="this.href=location.protocol==='file:'?'{local_guide}':'{web_guide}'" class="editorial-text-link">Full Vatican Arrival Guide</a>
-            </div>
+            <figure class="venue-sketch-vignette">
+              {st_peters_sketch}
+            </figure>
           </div>
         </div>
 
@@ -330,6 +327,10 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
             <div class="secondary-links">
               <a href="https://maps.google.com/?q=Villa+Aurelia+Largo+di+Porta+San+Pancrazio+1+Roma" target="_blank" rel="noopener" class="editorial-text-link">View Villa Aurelia on Maps</a>
             </div>
+
+            <figure class="venue-sketch-vignette">
+              {villa_sketch}
+            </figure>
           </div>
 
           <div class="card-gold-hairline" aria-hidden="true"></div>
@@ -501,16 +502,16 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       --font-script: 'Mozart Script Thin', 'Great Vibes', cursive;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-      /* Exact palette from the physical invitation PDF */
+      /* Pure all-gold engraved ink palette matching the physical invitation PDF */
       --color-cotton: #FFFFFF;
       --color-parchment: #F6F4EF;
-      --color-villa-blue: #E1E8E8;
+      --color-ivory: #FAF8F4;
       --color-gold: #AD976E;
-      --color-gold-deep: #856E44;
-      --color-slate: #5A6265;
-      --color-charcoal: #2F3436;
-      --color-ink: #1E2224;
-      --color-hairline: rgba(173, 151, 110, 0.3);
+      --color-gold-deep: #8F774B;
+      --color-slate: #A6916A;
+      --color-charcoal: #947D54;
+      --color-ink: #826B41;
+      --color-hairline: rgba(173, 151, 110, 0.35);
     }}
 
     * {{
@@ -823,7 +824,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     .band-powder-mist {{
-      background-color: #EDF2F2;
+      background-color: var(--color-ivory);
     }}
 
     .stationery-card {{
@@ -1086,10 +1087,11 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
        UNBOXED EDITORIAL EVENT DETAILS
        ========================================= */
     .card-script-title {{
-      font-size: clamp(2.25rem, 4.5vw, 3.35rem);
-      line-height: 1.36;
+      font-size: clamp(1.38rem, 6.1vw, 2.68rem);
+      line-height: 1.38;
       color: var(--color-gold);
-      padding: 0.28em 0.75rem 0.12em;
+      padding: 0.28em 0.35rem 0.12em;
+      white-space: nowrap;
       margin-bottom: 0.65rem;
     }}
 
@@ -1330,7 +1332,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       letter-spacing: 0.04em;
       color: var(--color-slate);
       padding-bottom: 0.12rem;
-      border-bottom: 1px solid rgba(90, 98, 101, 0.32);
+      border-bottom: 1px solid rgba(173, 151, 110, 0.45);
       transition: color 0.2s ease, border-color 0.2s ease;
     }}
 
@@ -1343,19 +1345,20 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       color: var(--color-gold);
     }}
 
-    /* Spanish Steps Architectural Vignette (Sunday Card) */
+    /* Architectural Copperplate Venue Sketches (St Peter's, Villa Aurelia, Spanish Steps) */
+    .venue-sketch-vignette,
     .spanish-steps-vignette {{
       width: 100%;
-      max-width: 400px;
-      margin: 2.3rem auto 0.2rem;
+      max-width: 420px;
+      margin: 2.2rem auto 0.25rem;
     }}
 
+    .venue-sketch-img,
     .spanish-steps-img {{
       width: 100%;
       height: auto;
       display: block;
       margin: 0 auto;
-      mix-blend-mode: multiply;
     }}
 
     /* =========================================
@@ -1371,7 +1374,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     .footer-mist {{
-      background: #EDF2F2;
+      background: var(--color-ivory);
     }}
 
     .footer-rsvp-note {{
@@ -1470,8 +1473,9 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       .saturday-rsvp-inner {{
         padding-top: 0.25rem;
       }}
+      .venue-sketch-vignette,
       .spanish-steps-vignette {{
-        max-width: 300px;
+        max-width: 310px;
         margin-top: 1.85rem;
       }}
     }}
@@ -1496,9 +1500,6 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       }}
       .h1-mega {{
         font-size: clamp(2.7rem, 11vw, 3.5rem);
-      }}
-      .card-script-title {{
-        font-size: clamp(1.9rem, 8vw, 2.5rem);
       }}
       .crest-in-arch {{
         margin-top: -2.75rem;
