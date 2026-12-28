@@ -2,16 +2,20 @@
 """
 generate_rome_pages.py
 Generates the 3 shareable Rome wedding invitation tier pages designed directly
-from the original physical invitation stationery suite (April 16–18, 2027),
-with clear at-a-glance navigation, readable typography, soft pill controls
-(no gold boxy buttons), and direct links to the 3 official RSVP Google Forms:
+from the original physical invitation stationery suite (April 16–18, 2027).
 
-  1. /rome-weekend     -> Fri (Ciampini) + Sat (St Peter's & Villa Aurelia) + Sun (Hassler)
-  2. /rome-celebration -> Sat (St Peter's & Villa Aurelia) + Sun (Hassler)
-  3. /rome-wedding     -> Sat (St Peter's & Villa Aurelia) only
+Structure:
+- Clean cinematic hero (no top RSVP button)
+- Formal invitation letterhead with compact Day 1 / Day 2 / Day 3 jump pills
+- Strictly ONE stationery card per day (with Nuptial Mass & Villa Aurelia
+  Celebration unified into a single Saturday card & single RSVP form)
+- Soft rounded pill actions (no gold boxy buttons) and zero repetition
+- Compact closing footer with live form progress & email contact
 
-Each tier is written to both `<slug>.html` and `<slug>/index.html` for clean
-URLs on GitHub Pages (https://innamorati-meister.com/<slug>).
+Tiers generated (written to both `<slug>.html` and `<slug>/index.html`):
+  1. /rome-weekend     -> Day 1 (Fri) + Day 2 (Sat unified) + Day 3 (Sun)
+  2. /rome-celebration -> Day 1 (Sat unified) + Day 2 (Sun)
+  3. /rome-wedding     -> The Wedding Day (Sat unified)
 """
 
 import os
@@ -35,16 +39,8 @@ TIERS = [
             "Kindly reply by 31 January 2027."
         ),
         'hero_dates': '16 · 17 · 18 APRIL 2027',
-        'hero_sub': 'Rome, Italy',
-        'overview_title': 'Your Rome Weekend at a Glance',
-        'overview_sub': 'Three days of celebrations in Rome. Please register for each day by 31 January 2027.',
         'has_friday': True,
         'has_sunday': True,
-        'rsvp_lead': (
-            "There is one quick 1-minute RSVP form for each day so we can confirm "
-            "your attendance and Saturday dinner choice. Please complete <strong>all 3 forms</strong> "
-            "below by <strong>31 January 2027</strong>."
-        ),
     },
     {
         'slug': 'rome-celebration',
@@ -55,16 +51,8 @@ TIERS = [
             "Villa Aurelia & Hotel Hassler Roma. Kindly reply by 31 January 2027."
         ),
         'hero_dates': '17 · 18 APRIL 2027',
-        'hero_sub': 'Rome, Italy',
-        'overview_title': 'Your Rome Celebrations at a Glance',
-        'overview_sub': 'Two days of celebrations in Rome. Please register for each day by 31 January 2027.',
         'has_friday': False,
         'has_sunday': True,
-        'rsvp_lead': (
-            "There is one quick 1-minute RSVP form for each day so we can confirm "
-            "your attendance and Saturday dinner choice. Please complete <strong>both forms</strong> "
-            "below by <strong>31 January 2027</strong>."
-        ),
     },
     {
         'slug': 'rome-wedding',
@@ -75,16 +63,9 @@ TIERS = [
             "on Saturday, 17 April 2027 at St Peter's Basilica & Villa Aurelia, Rome. "
             "Kindly reply by 31 January 2027."
         ),
-        'hero_dates': '17 APRIL 2027',
-        'hero_sub': "St Peter's Basilica · Villa Aurelia · Rome",
-        'overview_title': 'Wedding Day at a Glance',
-        'overview_sub': 'Saturday, 17 April 2027 in Rome. Please register below by 31 January 2027.',
+        'hero_dates': 'SATURDAY, 17 APRIL 2027',
         'has_friday': False,
         'has_sunday': False,
-        'rsvp_lead': (
-            "Please complete the short RSVP form below by <strong>31 January 2027</strong> "
-            "to confirm your attendance for the ceremony &amp; celebration and select your dinner meal."
-        ),
     },
 ]
 
@@ -100,38 +81,92 @@ def img_tag(path_from_root: str, rel: str, alt: str, css_class: str = '', versio
     )
 
 
-def render_overview_items(has_friday: bool, has_sunday: bool) -> str:
-    items = []
+def get_day_plan(has_friday: bool, has_sunday: bool) -> list[dict]:
+    """Return ordered list of days for the tier with exact Day 1 / Day 2 / Day 3 labels."""
+    days = []
+    idx = 1
     if has_friday:
-        items.append("""          <a href="#friday" class="glance-item">
-            <div class="glance-day">Friday, 16 April</div>
-            <div class="glance-title">Cocktail Reception</div>
-            <div class="glance-meta">6:00 PM &middot; Terrazza Ciampini</div>
-            <div class="glance-attire">Elegant Cocktail Attire</div>
-          </a>""")
-    items.append("""          <a href="#saturday" class="glance-item">
-            <div class="glance-day">Saturday, 17 April</div>
-            <div class="glance-title">Nuptial Mass &amp; Celebration</div>
-            <div class="glance-meta">3:00 PM Arrival (St Peter's) &middot; 5:30 PM (Villa Aurelia)</div>
-            <div class="glance-attire">Formal Attire (Shoulders &amp; knees covered; dark suits)</div>
-          </a>""")
+        days.append({
+            'key': 'friday',
+            'anchor': 'friday',
+            'day_label': f'Day {idx}',
+            'short_date': 'Fri 16 Apr',
+            'full_date': 'Friday, 16 April 2027',
+        })
+        idx += 1
+
+    is_multi = has_friday or has_sunday
+    days.append({
+        'key': 'saturday',
+        'anchor': 'saturday',
+        'day_label': f'Day {idx}' if is_multi else 'The Wedding Day',
+        'short_date': 'Sat 17 Apr',
+        'full_date': 'Saturday, 17 April 2027',
+    })
+    idx += 1
+
     if has_sunday:
-        items.append("""          <a href="#sunday" class="glance-item">
-            <div class="glance-day">Sunday, 18 April</div>
-            <div class="glance-title">A Roman Farewell Lunch</div>
-            <div class="glance-meta">12:30 PM &middot; Hotel Hassler Roma</div>
-            <div class="glance-attire">Elegant Daytime Attire (Jackets for gentlemen)</div>
-          </a>""")
-    return '\n'.join(items)
+        days.append({
+            'key': 'sunday',
+            'anchor': 'sunday',
+            'day_label': f'Day {idx}',
+            'short_date': 'Sun 18 Apr',
+            'full_date': 'Sunday, 18 April 2027',
+        })
+    return days
 
 
-def render_friday_section(rel: str) -> str:
+def render_sticky_nav_links(days: list[dict]) -> str:
+    if len(days) == 1:
+        return (
+            '      <a href="#saturday" class="sticky-nav-pill">Wedding Day</a>\n'
+            '      <a href="#saturday-rsvp" class="sticky-nav-pill sticky-nav-pill-accent">RSVP</a>'
+        )
+    links = []
+    for d in days:
+        links.append(
+            f'      <a href="#{d["anchor"]}" class="sticky-nav-pill" data-nav-section="{d["anchor"]}">'
+            f'{d["day_label"]}</a>'
+        )
+    return '\n'.join(links)
+
+
+def render_intro_day_bar(days: list[dict]) -> str:
+    if len(days) == 1:
+        return """          <div class="intro-rsvp-note">
+            <p class="intro-note-text">
+              Kindly reply by <strong>31 January 2027</strong> using the RSVP button below.
+            </p>
+          </div>"""
+
+    pills = []
+    for d in days:
+        pills.append(
+            f'              <a href="#{d["anchor"]}" class="day-jump-pill" data-jump-key="{d["key"]}">'
+            f'<span class="jump-day-num">{d["day_label"]}</span>'
+            f'<span class="jump-sep" aria-hidden="true">&middot;</span>'
+            f'<span class="jump-day-date">{d["short_date"]}</span>'
+            f'<span class="jump-check" data-badge-key="{d["key"]}" aria-hidden="true">&#10003;</span>'
+            f'</a>'
+        )
+    pills_html = '\n'.join(pills)
+    return f"""          <div class="intro-rsvp-note">
+            <p class="intro-note-text">
+              Please RSVP for each day below by <strong>31 January 2027</strong> &mdash; one short form per day.
+            </p>
+            <div class="day-jump-row">
+{pills_html}
+            </div>
+          </div>"""
+
+
+def render_friday_card(rel: str, day_info: dict, band_class: str) -> str:
     top_arch = img_tag('assets/images/invitation/botanical_friday_top.png', rel, '', 'botanical-arch-img')
     crest = img_tag('assets/images/invitation/ed_crest_gold_blue.png', rel, 'E &amp; D Monogram Crest', 'ed-crest-img')
     bot_arch = img_tag('assets/images/invitation/botanical_friday_bottom.png', rel, '', 'botanical-arch-img')
 
-    return f"""    <!-- FRIDAY, 16 APRIL 2027: COCKTAIL RECEPTION (Matches Physical Card 4) -->
-    <section class="stationery-band band-parchment" id="friday">
+    return f"""    <!-- DAY 1 · FRIDAY, 16 APRIL 2027: COCKTAIL RECEPTION -->
+    <section class="stationery-band {band_class}" id="friday">
       <article class="stationery-card card-cotton reveal-item" style="--delay: 0.05s;">
         <div class="card-botanical-top" aria-hidden="true">
           {top_arch}
@@ -142,19 +177,23 @@ def render_friday_section(rel: str) -> str:
             {crest}
           </div>
 
-          <div class="card-eyebrow">Day 1 &middot; An Evening in Rome</div>
-          <h3 class="card-script-title">Cocktail Reception</h3>
+          <div class="day-header">
+            <span class="day-badge">{day_info['day_label']}</span>
+            <span class="day-date-label">{day_info['full_date']}</span>
+          </div>
+
+          <h2 class="card-script-title">Cocktail Reception</h2>
           <p class="card-readable-lead">
-            Please join us for an evening of celebration on the eve of our wedding.
+            An evening in Rome on the eve of our wedding.
           </p>
 
           <div class="details-list">
             <div class="detail-row">
-              <div class="detail-label">When</div>
-              <div class="detail-value"><strong>Friday, 16 April 2027</strong> at <strong>6:00 PM</strong></div>
+              <div class="detail-label">Time</div>
+              <div class="detail-value"><strong>6:00 PM</strong></div>
             </div>
             <div class="detail-row">
-              <div class="detail-label">Where</div>
+              <div class="detail-label">Venue</div>
               <div class="detail-value">
                 <strong class="venue-highlight">Terrazza Ciampini</strong><br>
                 Piazza della Trinit&agrave; dei Monti, 2, Roma
@@ -166,14 +205,19 @@ def render_friday_section(rel: str) -> str:
             </div>
           </div>
 
-          <div class="pill-actions">
-            <a href="{FORMS['friday']}" target="_blank" rel="noopener" class="pill-btn pill-primary rsvp-track" data-rsvp-key="friday">
-              <span>RSVP for Friday</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-            <a href="https://maps.google.com/?q=Terrazza+Ciampini+Piazza+della+Trinita+dei+Monti+2+Roma" target="_blank" rel="noopener" class="pill-btn pill-outline">
-              <span>Google Maps</span>
-            </a>
+          <div class="card-rsvp-footer">
+            <div class="pill-actions">
+              <a href="{FORMS['friday']}" target="_blank" rel="noopener" class="pill-btn pill-primary rsvp-track" data-rsvp-key="friday">
+                <span>RSVP for {day_info['day_label']}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a href="https://maps.google.com/?q=Terrazza+Ciampini+Piazza+della+Trinita+dei+Monti+2+Roma" target="_blank" rel="noopener" class="pill-btn pill-outline">
+                <span>Google Maps</span>
+              </a>
+            </div>
+            <div class="opened-pill-row">
+              <span class="rsvp-opened-badge" data-badge-key="friday" aria-live="polite">&#10003; Form opened</span>
+            </div>
           </div>
         </div>
 
@@ -185,7 +229,7 @@ def render_friday_section(rel: str) -> str:
 """
 
 
-def render_saturday_section(slug: str, rel: str, day_prefix: str) -> str:
+def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, is_multi: bool) -> str:
     local_guide = f"{rel}vatican-entrance.html?from={slug}"
     web_guide = f"/vatican-entrance.html?from={slug}"
 
@@ -199,45 +243,54 @@ def render_saturday_section(slug: str, rel: str, day_prefix: str) -> str:
         'vatican-map-img',
         version='3'
     )
-
-    villa_top = img_tag('assets/images/invitation/botanical_villa_top.png', rel, '', 'botanical-arch-img')
-    villa_bot = img_tag('assets/images/invitation/botanical_villa_bottom.png', rel, '', 'botanical-arch-img')
     ed_gold = img_tag('assets/images/invitation/ed_monogram_gold.png', rel, 'E &amp; D Monogram', 'ed-monogram-img')
 
-    return f"""    <!-- SATURDAY, 17 APRIL 2027: NUPTIAL MASS & WEDDING CELEBRATION (Matches Physical Cards 2 & 3) -->
-    <section class="stationery-band band-powder-mist" id="saturday">
-      <div class="saturday-stack">
+    rsvp_cta_label = (
+        f"RSVP for {day_info['day_label']}"
+        if is_multi
+        else "RSVP for Saturday"
+    )
 
-        <!-- CARD 2: ST PETER'S BASILICA NUPTIAL MASS & ARRIVAL MAP -->
-        <article class="stationery-card card-cotton reveal-item" style="--delay: 0.05s;">
-          <div class="card-botanical-top" aria-hidden="true">
-            {vat_top}
+    return f"""    <!-- {day_info['day_label'].upper()} · SATURDAY, 17 APRIL 2027: UNIFIED CEREMONY & CELEBRATION CARD -->
+    <section class="stationery-band {band_class}" id="saturday">
+      <article class="stationery-card card-cotton reveal-item" style="--delay: 0.05s;">
+        <div class="card-botanical-top" aria-hidden="true">
+          {vat_top}
+        </div>
+
+        <div class="card-inner">
+          <div class="card-cross-wrap" aria-hidden="true">
+            {cross_img}
           </div>
 
-          <div class="card-inner">
-            <div class="card-cross-wrap" aria-hidden="true">
-              {cross_img}
-            </div>
+          <div class="day-header">
+            <span class="day-badge">{day_info['day_label']}</span>
+            <span class="day-date-label">{day_info['full_date']}</span>
+          </div>
 
-            <div class="card-eyebrow">{day_prefix}Part 1 &middot; The Ceremony</div>
-            <h3 class="card-script-title">The Nuptial Mass</h3>
-            <p class="card-readable-lead">
+          <h2 class="card-script-title card-script-title-spacious">The Wedding Day</h2>
+
+          <!-- PART 1: THE NUPTIAL MASS -->
+          <div class="wedding-part">
+            <div class="part-time-pill">3:30 PM &middot; The Ceremony</div>
+            <h3 class="part-heading">The Nuptial Mass</h3>
+            <p class="part-subline">
               Celebrated by <strong>His Eminence Cardinal Fernando V&eacute;rgez Alzaga</strong>
             </p>
 
             <div class="details-list">
               <div class="detail-row">
-                <div class="detail-label">When</div>
-                <div class="detail-value">
-                  <strong>Saturday, 17 April 2027</strong><br>
-                  <strong>Arrive by 3:00 PM</strong> &middot; Ceremony starts at <strong>3:30 PM</strong>
-                </div>
-              </div>
-              <div class="detail-row">
-                <div class="detail-label">Where</div>
+                <div class="detail-label">Venue</div>
                 <div class="detail-value">
                   <strong class="venue-highlight">Cappella del Coro (Choir Chapel)</strong><br>
                   St Peter's Basilica, Vatican City
+                </div>
+              </div>
+              <div class="detail-row">
+                <div class="detail-label">Arrival</div>
+                <div class="detail-value">
+                  <strong>Please arrive by 3:00 PM</strong> at <strong>Ingresso del Petriano <span class="gold-star">&starf;</span></strong>
+                  (Piazza del Sant'Uffizio, 00193 Rome). Late entry is not possible for Vatican security reasons; our hosts will greet and guide you to the Chapel.
                 </div>
               </div>
               <div class="detail-row">
@@ -250,79 +303,42 @@ def render_saturday_section(slug: str, rel: str, day_prefix: str) -> str:
               </div>
             </div>
 
-            <div class="card-gold-hairline" aria-hidden="true"></div>
+            <div class="vatican-map-frame">
+              {vat_map}
+            </div>
 
-            <!-- Reverse of St Peter's Physical Card: Arrival Map & Clear Steps -->
-            <div class="vatican-arrival-block">
-              <h4 class="card-script-subtitle">Arrival at St Peter's Basilica</h4>
-
-              <div class="vatican-cutoff-banner">
-                <strong>Important: Please arrive by 3:00 PM</strong>
-                <span>Late entry is not possible for Vatican security reasons.</span>
-              </div>
-
-              <div class="vatican-map-frame">
-                {vat_map}
-              </div>
-
-              <div class="vatican-steps">
-                <div class="vatican-step">
-                  <span class="step-num" aria-hidden="true">1</span>
-                  <div>
-                    <div class="step-title">Go to Ingresso del Petriano <span class="gold-star">&starf;</span> (marked on map)</div>
-                    <div class="step-detail">Piazza del Sant'Uffizio, 00193 Rome, Italy &mdash; Vatican City guest entrance (not the public tourist lines).</div>
-                  </div>
-                </div>
-                <div class="vatican-step">
-                  <span class="step-num" aria-hidden="true">2</span>
-                  <div>
-                    <div class="step-title">Meet Our Hosts for the Choir Chapel</div>
-                    <div class="step-detail">Our hosts will greet you at the entrance and guide you inside to Cappella del Coro for the 3:30 PM ceremony.</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="pill-actions">
-                <a href="https://www.google.com/maps/search/?api=1&amp;query=41.9011,12.4561" target="_blank" rel="noopener" class="pill-btn pill-primary">
-                  <span>Open Entrance Pin on Map</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-                <a href="{web_guide}" onclick="this.href=location.protocol==='file:'?'{local_guide}':'{web_guide}'" class="pill-btn pill-outline">
-                  <span>Full Vatican Arrival Guide</span>
-                </a>
-              </div>
+            <div class="pill-actions pill-actions-compact">
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=41.9011,12.4561" target="_blank" rel="noopener" class="pill-btn pill-outline pill-sm">
+                <span>Entrance Pin on Maps</span>
+              </a>
+              <a href="{web_guide}" onclick="this.href=location.protocol==='file:'?'{local_guide}':'{web_guide}'" class="pill-btn pill-outline pill-sm">
+                <span>Full Vatican Arrival Guide</span>
+              </a>
             </div>
           </div>
 
-          <div class="card-botanical-bottom" aria-hidden="true">
-            {vat_bot}
-          </div>
-        </article>
-
-        <!-- CARD 3: THE WEDDING CELEBRATION AT VILLA AURELIA (Exact Powder-Blue Cardstock #E1E8E8) -->
-        <article class="stationery-card card-villa-blue reveal-item" style="--delay: 0.1s;">
-          <div class="card-botanical-top" aria-hidden="true">
-            {villa_top}
+          <!-- TIMELINE BRIDGE -->
+          <div class="part-bridge" aria-hidden="true">
+            <span class="part-bridge-line"></span>
+            <span class="part-bridge-label">Followed by</span>
+            <span class="part-bridge-line"></span>
           </div>
 
-          <div class="card-inner">
-            <div class="card-monogram-wrap monogram-in-arch">
+          <!-- PART 2: THE WEDDING CELEBRATION (Villa Aurelia Powder-Blue Cardstock Inset) -->
+          <div class="villa-inset-panel">
+            <div class="villa-monogram-wrap">
               {ed_gold}
             </div>
 
-            <div class="card-eyebrow">{day_prefix}Part 2 &middot; Dinner &amp; Dancing</div>
-            <h3 class="card-script-title">The Wedding Celebration</h3>
-            <p class="card-readable-lead">
-              An evening of celebration, dinner and dancing following the ceremony.
+            <div class="part-time-pill part-time-pill-on-blue">5:30 PM &middot; Dinner &amp; Dancing</div>
+            <h3 class="part-heading">The Wedding Celebration</h3>
+            <p class="part-subline">
+              An evening of celebration, dinner and dancing.
             </p>
 
             <div class="details-list details-list-blue">
               <div class="detail-row">
-                <div class="detail-label">When</div>
-                <div class="detail-value"><strong>Saturday, 17 April 2027</strong> at <strong>5:30 PM</strong></div>
-              </div>
-              <div class="detail-row">
-                <div class="detail-label">Where</div>
+                <div class="detail-label">Venue</div>
                 <div class="detail-value">
                   <strong class="venue-highlight">Villa Aurelia</strong><br>
                   Largo di Porta San Pancrazio, 1, Roma
@@ -330,32 +346,45 @@ def render_saturday_section(slug: str, rel: str, day_prefix: str) -> str:
               </div>
               <div class="detail-row">
                 <div class="detail-label">Transport</div>
-                <div class="detail-value">Private transportation will be provided directly from the Vatican after the ceremony.</div>
+                <div class="detail-value">
+                  Private transportation will be provided directly from the Vatican following the ceremony.
+                </div>
               </div>
             </div>
 
-            <div class="pill-actions">
-              <a href="{FORMS['saturday']}" target="_blank" rel="noopener" class="pill-btn pill-on-blue rsvp-track" data-rsvp-key="saturday">
-                <span>RSVP &amp; Choose Dinner Meal</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-              <a href="https://maps.google.com/?q=Villa+Aurelia+Largo+di+Porta+San+Pancrazio+1+Roma" target="_blank" rel="noopener" class="pill-btn pill-outline-on-blue">
+            <div class="pill-actions pill-actions-compact">
+              <a href="https://maps.google.com/?q=Villa+Aurelia+Largo+di+Porta+San+Pancrazio+1+Roma" target="_blank" rel="noopener" class="pill-btn pill-outline-on-blue pill-sm">
                 <span>Villa Aurelia on Maps</span>
               </a>
             </div>
           </div>
 
-          <div class="card-botanical-bottom" aria-hidden="true">
-            {villa_bot}
+          <!-- SINGLE UNIFIED RSVP FOR SATURDAY -->
+          <div class="card-rsvp-footer saturday-rsvp-box" id="saturday-rsvp">
+            <p class="rsvp-helper-note">
+              One short form covers both the Ceremony and Villa Aurelia Dinner (including your meal choice: Meat, Fish, or Vegetarian).
+            </p>
+            <div class="pill-actions">
+              <a href="{FORMS['saturday']}" target="_blank" rel="noopener" class="pill-btn pill-primary rsvp-track" data-rsvp-key="saturday">
+                <span>{rsvp_cta_label}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+            <div class="opened-pill-row">
+              <span class="rsvp-opened-badge" data-badge-key="saturday" aria-live="polite">&#10003; Form opened</span>
+            </div>
           </div>
-        </article>
+        </div>
 
-      </div>
+        <div class="card-botanical-bottom" aria-hidden="true">
+          {vat_bot}
+        </div>
+      </article>
     </section>
 """
 
 
-def render_sunday_section(rel: str, day_num: int) -> str:
+def render_sunday_card(rel: str, day_info: dict, band_class: str) -> str:
     top_arch = img_tag('assets/images/invitation/botanical_hassler_top.png', rel, '', 'botanical-arch-img')
     crest = img_tag('assets/images/invitation/ed_crest_gold_blue.png', rel, 'E &amp; D Monogram Crest', 'ed-crest-img')
     steps = img_tag(
@@ -365,8 +394,8 @@ def render_sunday_section(rel: str, day_num: int) -> str:
         'spanish-steps-img'
     )
 
-    return f"""    <!-- SUNDAY, 18 APRIL 2027: A ROMAN FAREWELL (Matches Physical Card 1) -->
-    <section class="stationery-band band-parchment" id="sunday">
+    return f"""    <!-- {day_info['day_label'].upper()} · SUNDAY, 18 APRIL 2027: A ROMAN FAREWELL -->
+    <section class="stationery-band {band_class}" id="sunday">
       <article class="stationery-card card-cotton reveal-item" style="--delay: 0.05s;">
         <div class="card-botanical-top" aria-hidden="true">
           {top_arch}
@@ -377,19 +406,23 @@ def render_sunday_section(rel: str, day_num: int) -> str:
             {crest}
           </div>
 
-          <div class="card-eyebrow">Day {day_num} &middot; Farewell Lunch</div>
-          <h3 class="card-script-title">A Roman Farewell</h3>
+          <div class="day-header">
+            <span class="day-badge">{day_info['day_label']}</span>
+            <span class="day-date-label">{day_info['full_date']}</span>
+          </div>
+
+          <h2 class="card-script-title">A Roman Farewell</h2>
           <p class="card-readable-lead">
-            Please join us for a farewell lunch as we bring our wedding celebrations to a close.
+            A farewell lunch as we bring our wedding celebrations to a close.
           </p>
 
           <div class="details-list">
             <div class="detail-row">
-              <div class="detail-label">When</div>
-              <div class="detail-value"><strong>Sunday, 18 April 2027</strong> at <strong>12:30 PM</strong></div>
+              <div class="detail-label">Time</div>
+              <div class="detail-value"><strong>12:30 PM</strong></div>
             </div>
             <div class="detail-row">
-              <div class="detail-label">Where</div>
+              <div class="detail-label">Venue</div>
               <div class="detail-value">
                 <strong class="venue-highlight">Hotel Hassler Roma</strong><br>
                 Panoramic Terrace, Seventh Floor<br>
@@ -405,14 +438,19 @@ def render_sunday_section(rel: str, day_num: int) -> str:
             </div>
           </div>
 
-          <div class="pill-actions">
-            <a href="{FORMS['sunday']}" target="_blank" rel="noopener" class="pill-btn pill-primary rsvp-track" data-rsvp-key="sunday">
-              <span>RSVP for Sunday Lunch</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-            <a href="https://maps.google.com/?q=Hotel+Hassler+Roma+Piazza+della+Trinita+dei+Monti+6" target="_blank" rel="noopener" class="pill-btn pill-outline">
-              <span>Google Maps</span>
-            </a>
+          <div class="card-rsvp-footer">
+            <div class="pill-actions">
+              <a href="{FORMS['sunday']}" target="_blank" rel="noopener" class="pill-btn pill-primary rsvp-track" data-rsvp-key="sunday">
+                <span>RSVP for {day_info['day_label']}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a href="https://maps.google.com/?q=Hotel+Hassler+Roma+Piazza+della+Trinita+dei+Monti+6" target="_blank" rel="noopener" class="pill-btn pill-outline">
+                <span>Google Maps</span>
+              </a>
+            </div>
+            <div class="opened-pill-row">
+              <span class="rsvp-opened-badge" data-badge-key="sunday" aria-live="polite">&#10003; Form opened</span>
+            </div>
           </div>
 
           <figure class="spanish-steps-vignette">
@@ -424,69 +462,16 @@ def render_sunday_section(rel: str, day_num: int) -> str:
 """
 
 
-def render_rsvp_cards(has_friday: bool, has_sunday: bool) -> tuple[str, list[str]]:
-    events = []
-    if has_friday:
-        events.append({
-            'key': 'friday',
-            'day': 'Friday, 16 April &middot; 6:00 PM',
-            'title': 'Cocktail Reception',
-            'venue': 'Terrazza Ciampini',
-            'detail': 'Confirm attendance and any dietary requirements or allergies.',
-            'cta': 'RSVP for Cocktail Reception',
-            'url': FORMS['friday'],
-        })
-    events.append({
-        'key': 'saturday',
-        'day': 'Saturday, 17 April &middot; 3:30 PM &amp; 5:30 PM',
-        'title': 'Ceremony &amp; Wedding Celebration',
-        'venue': "St Peter's Basilica &amp; Villa Aurelia",
-        'detail': 'Confirm attendance for both venues, choose your dinner meal (Meat, Fish, or Vegetarian), and share any dietary notes.',
-        'cta': 'RSVP &amp; Choose Dinner Meal',
-        'url': FORMS['saturday'],
-    })
-    if has_sunday:
-        events.append({
-            'key': 'sunday',
-            'day': 'Sunday, 18 April &middot; 12:30 PM',
-            'title': 'A Roman Farewell Lunch',
-            'venue': 'Hotel Hassler Roma',
-            'detail': 'Confirm attendance and any dietary requirements or allergies.',
-            'cta': 'RSVP for Farewell Lunch',
-            'url': FORMS['sunday'],
-        })
-
-    total = len(events)
-    cards_html = []
-    for idx, ev in enumerate(events, 1):
-        step_badge = f'<span class="rsvp-step-num" aria-hidden="true">{idx}</span>' if total > 1 else ''
-        cards_html.append(f"""          <div class="rsvp-event-card" data-card-key="{ev['key']}">
-            <div class="rsvp-card-header">
-              <div class="rsvp-title-group">
-                {step_badge}
-                <div>
-                  <div class="rsvp-card-day">{ev['day']}</div>
-                  <h3 class="rsvp-card-title">{ev['title']}</h3>
-                  <div class="rsvp-card-venue">{ev['venue']}</div>
-                </div>
-              </div>
-              <span class="rsvp-opened-badge" data-badge-key="{ev['key']}" aria-live="polite">&#10003; Opened</span>
-            </div>
-            <p class="rsvp-card-detail">{ev['detail']}</p>
-            <a href="{ev['url']}" target="_blank" rel="noopener" class="pill-btn pill-primary rsvp-card-cta rsvp-track" data-rsvp-key="{ev['key']}">
-              <span>{ev['cta']}</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>""")
-
-    return '\n'.join(cards_html), [e['key'] for e in events]
-
-
 def render_page(tier: dict, is_subfolder: bool) -> str:
     rel = '../' if is_subfolder else ''
     slug = tier['slug']
     has_friday = tier['has_friday']
     has_sunday = tier['has_sunday']
+
+    days = get_day_plan(has_friday, has_sunday)
+    is_multi = len(days) > 1
+    event_keys = [d['key'] for d in days]
+    event_keys_js = '[' + ', '.join(f"'{k}'" for k in event_keys) + ']'
 
     ed_gold_preloader = img_tag('assets/images/invitation/ed_monogram_gold.png', rel, 'E &amp; D Monogram', 'monogram-img')
     ed_gold_nav = img_tag('assets/images/invitation/ed_monogram_gold.png', rel, 'E &amp; D Monogram', 'monogram-img')
@@ -496,32 +481,28 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     letterhead_bot = img_tag('assets/images/invitation/botanical_vatican_bottom.png', rel, '', 'botanical-arch-img')
     letterhead_cross = img_tag('assets/images/invitation/vatican_cross_gold.png', rel, '', 'vatican-cross-img')
 
-    rsvp_top = img_tag('assets/images/invitation/botanical_rsvp_top.png', rel, '', 'botanical-arch-img')
-    rsvp_bot = img_tag('assets/images/invitation/botanical_rsvp_bottom.png', rel, '', 'botanical-arch-img')
+    sticky_links_html = render_sticky_nav_links(days)
+    intro_day_bar_html = render_intro_day_bar(days)
 
-    overview_items_html = render_overview_items(has_friday, has_sunday)
-
+    # Alternate band backgrounds smoothly: Intro is parchment, Day 1 is powder-mist, etc.
     events_sections = ''
-    if has_friday:
-        events_sections += render_friday_section(rel)
-    sat_prefix = 'Day 2 &middot; ' if has_friday else ('Day 1 &middot; ' if has_sunday else 'Saturday &middot; ')
-    events_sections += render_saturday_section(slug, rel, sat_prefix)
-    if has_sunday:
-        sun_num = 3 if has_friday else 2
-        events_sections += render_sunday_section(rel, sun_num)
+    for idx, d in enumerate(days):
+        band_class = 'band-powder-mist' if idx % 2 == 0 else 'band-parchment'
+        if d['key'] == 'friday':
+            events_sections += render_friday_card(rel, d, band_class)
+        elif d['key'] == 'saturday':
+            events_sections += render_saturday_card(slug, rel, d, band_class, is_multi)
+        elif d['key'] == 'sunday':
+            events_sections += render_sunday_card(rel, d, band_class)
 
-    rsvp_cards_html, event_keys = render_rsvp_cards(has_friday, has_sunday)
-    total_events = len(event_keys)
-    event_keys_js = '[' + ', '.join(f"'{k}'" for k in event_keys) + ']'
+    footer_band_class = 'footer-parchment' if len(days) % 2 == 1 else 'footer-mist'
 
     progress_html = ''
-    if total_events > 1:
+    if is_multi:
         progress_html = (
-            f'          <div id="rsvpProgressBar" class="rsvp-progress-pill" '
-            f'aria-live="polite">0 of {total_events} forms opened</div>\n'
+            f'      <div id="rsvpProgressBar" class="rsvp-progress-pill" '
+            f'aria-live="polite">0 of {len(days)} RSVP forms opened</div>\n'
         )
-
-    rsvp_band_class = 'band-powder-mist' if has_sunday else 'band-parchment'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -578,7 +559,6 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       --color-powder-border: #B9CACB;
       --color-gold: #AD976E;
       --color-gold-deep: #856E44;
-      --color-gold-hairline: rgba(173, 151, 110, 0.32);
       --color-slate: #525B5E;
       --color-charcoal: #2F3436;
       --color-ink: #1E2224;
@@ -610,9 +590,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     /* Calligraphy safety: prevent ligature glitches & ascender/descender clipping */
     .h1-mega,
     .script-couple-name,
-    .card-script-title,
-    .card-script-subtitle,
-    .rsvp-headline {{
+    .card-script-title {{
       font-family: var(--font-script);
       font-weight: normal;
       font-variant-ligatures: none;
@@ -670,7 +648,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     /* =========================================
-       STICKY SUBTLE TOP BAR (Soft Pill — No Gold Square)
+       STICKY DAY NAVIGATION BAR
        ========================================= */
     .sticky-nav {{
       position: fixed;
@@ -681,19 +659,24 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.65rem 1.8rem;
+      gap: 0.75rem;
+      padding: 0.62rem 1.8rem;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--color-border-subtle);
       transform: translateY(-100%);
       opacity: 0;
-      transition: transform 0.35s ease, opacity 0.35s ease;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.35s ease, opacity 0.35s ease, visibility 0.35s ease;
     }}
 
     .sticky-nav.visible {{
       transform: translateY(0);
       opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }}
 
     .sticky-brand {{
@@ -702,6 +685,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       gap: 0.65rem;
       text-decoration: none;
       color: var(--color-ink);
+      flex-shrink: 0;
     }}
 
     .sticky-brand-monogram {{
@@ -712,44 +696,54 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
     .sticky-brand-text {{
       font-family: var(--font-inscription);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--color-ink);
     }}
 
-    .sticky-rsvp-pill {{
+    .sticky-day-links {{
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      background: var(--color-powder-pill);
-      color: var(--color-ink);
-      border: 1px solid var(--color-powder-border);
-      border-radius: 999px;
-      text-decoration: none;
-      font-family: var(--font-sans);
-      font-size: 0.74rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      font-weight: 500;
-      padding: 0.5rem 1.25rem;
-      transition: background 0.2s ease, transform 0.2s ease;
+      gap: 0.45rem;
     }}
 
-    .sticky-rsvp-pill:hover {{
-      background: var(--color-powder-pill-hover);
-      transform: translateY(-1px);
+    .sticky-nav-pill {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 0.4rem 0.95rem;
+      background: transparent;
+      border: 1px solid var(--color-border-subtle);
+      color: var(--color-slate);
+      text-decoration: none;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }}
+
+    .sticky-nav-pill:hover,
+    .sticky-nav-pill.is-active,
+    .sticky-nav-pill-accent {{
+      background: var(--color-powder-pill);
+      border-color: var(--color-powder-border);
+      color: var(--color-ink);
     }}
 
     /* =========================================
-       FULLSCREEN CINEMATIC VIDEO HERO (Airy Frosted Glass Pill)
+       CLEAN CINEMATIC FULLSCREEN VIDEO HERO
        ========================================= */
     .hero {{
       position: relative;
       width: 100%;
       height: 100vh;
       height: 100svh;
-      min-height: 620px;
+      min-height: 600px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -778,7 +772,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     .hero-overlay {{
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(16, 15, 13, 0.25) 0%, rgba(16, 15, 13, 0.64) 100%);
+      background: radial-gradient(circle at center, rgba(16, 15, 13, 0.24) 0%, rgba(16, 15, 13, 0.62) 100%);
       z-index: 2;
     }}
 
@@ -789,7 +783,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       right: 0;
       z-index: 10;
       font-family: var(--font-inscription);
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       letter-spacing: 0.34em;
       text-transform: uppercase;
       color: rgba(255, 255, 255, 0.88);
@@ -807,79 +801,36 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     .h1-mega {{
-      font-size: clamp(3.1rem, 9vw, 7rem);
+      font-size: clamp(3.2rem, 9.2vw, 7.2rem);
       line-height: 1.24;
       padding: 0.25em 1rem 0.15em;
-      margin: 0 0 0.4rem;
+      margin: 0 0 0.55rem;
       color: #FFFFFF;
       text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
       opacity: 0;
       animation: luxuryFadeUp 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
     }}
 
-    .location-text {{
+    .hero-dates-line {{
       font-family: var(--font-inscription);
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       letter-spacing: 0.28em;
       text-transform: uppercase;
       color: rgba(255, 255, 255, 0.94);
-      margin-bottom: 0.45rem;
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
       opacity: 0;
-      animation: luxuryFadeUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
-    }}
-
-    .hero-date {{
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 1.45rem;
-      color: rgba(255, 255, 255, 0.94);
-      letter-spacing: 0.04em;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
-      margin-bottom: 2.1rem;
-      opacity: 0;
-      animation: luxuryFadeUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards;
-    }}
-
-    .hero-rsvp-link {{
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.55rem;
-      max-width: calc(100vw - 2.5rem);
-      padding: 0.82rem 1.85rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      color: #FFFFFF;
-      text-decoration: none;
-      font-family: var(--font-sans);
-      font-size: 0.78rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      font-weight: 500;
-      transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
-      opacity: 0;
-      animation: luxuryFadeUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) 1.05s forwards;
-    }}
-
-    .hero-rsvp-link:hover {{
-      background: rgba(255, 255, 255, 0.26);
-      border-color: #FFFFFF;
-      transform: translateY(-2px);
+      animation: luxuryFadeUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
     }}
 
     .scroll-down {{
       position: absolute;
-      bottom: 2rem;
+      bottom: 2.1rem;
       left: 0;
       right: 0;
       margin: 0 auto;
       width: max-content;
       z-index: 10;
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.86);
       font-family: var(--font-sans);
       font-size: 0.7rem;
       letter-spacing: 0.22em;
@@ -892,7 +843,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       font-weight: 400;
       transition: color 0.3s ease;
       opacity: 0;
-      animation: luxuryFadeUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) 1.25s forwards;
+      animation: luxuryFadeUp 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.95s forwards;
     }}
 
     .scroll-down:hover {{
@@ -900,7 +851,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     .scroll-down svg {{
-      animation: subtlePulseArrow 2.2s ease-in-out 2.5s infinite;
+      animation: subtlePulseArrow 2.2s ease-in-out 2.2s infinite;
     }}
 
     @keyframes luxuryFadeUp {{
@@ -924,6 +875,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     .stationery-band {{
       padding: 3.2rem 1.5rem;
       position: relative;
+      scroll-margin-top: 3.6rem;
     }}
 
     .band-parchment {{
@@ -932,16 +884,8 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
     .band-powder-mist {{
       background: linear-gradient(180deg, #ECF1F1 0%, #E7EEEE 50%, #ECF1F1 100%);
-      border-top: 1px solid rgba(152, 173, 174, 0.28);
-      border-bottom: 1px solid rgba(152, 173, 174, 0.28);
-    }}
-
-    .saturday-stack {{
-      display: flex;
-      flex-direction: column;
-      gap: 2.6rem;
-      max-width: 780px;
-      margin: 0 auto;
+      border-top: 1px solid rgba(152, 173, 174, 0.26);
+      border-bottom: 1px solid rgba(152, 173, 174, 0.26);
     }}
 
     .stationery-card {{
@@ -960,11 +904,6 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       border: 1px solid rgba(173, 151, 110, 0.22);
     }}
 
-    .card-villa-blue {{
-      background-color: var(--color-villa-blue);
-      border: 1px solid rgba(132, 156, 158, 0.36);
-    }}
-
     .stationery-card::before {{
       content: '';
       position: absolute;
@@ -972,10 +911,6 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       border: 1px solid rgba(173, 151, 110, 0.16);
       pointer-events: none;
       z-index: 2;
-    }}
-
-    .card-villa-blue::before {{
-      border-color: rgba(136, 158, 160, 0.28);
     }}
 
     /* Original PDF Botanical Arches */
@@ -1016,7 +951,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
     .card-cross-wrap {{
       width: 24px;
-      margin: -2.2rem auto 1.2rem;
+      margin: -2.2rem auto 1.25rem;
     }}
 
     .vatican-cross-img {{
@@ -1029,7 +964,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     .card-crest-wrap {{
       width: 184px;
       max-width: 50%;
-      margin: 0 auto 1.25rem;
+      margin: 0 auto 1.2rem;
     }}
 
     .crest-in-arch {{
@@ -1043,35 +978,46 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       margin: 0 auto;
     }}
 
-    .card-monogram-wrap {{
-      width: 74px;
-      margin: 0 auto 1.15rem;
+    /* =========================================
+       DAY 1 / DAY 2 / DAY 3 UNMISTAKABLE HEADER
+       ========================================= */
+    .day-header {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.55rem;
     }}
 
-    .monogram-in-arch {{
-      margin-top: -4.9rem;
+    .day-badge {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.34rem 1rem;
+      border-radius: 999px;
+      background: var(--color-powder-pill);
+      border: 1px solid var(--color-powder-border);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
     }}
 
-    .ed-monogram-img {{
-      width: 100%;
-      height: auto;
-      display: block;
-      margin: 0 auto;
+    .day-date-label {{
+      font-family: var(--font-inscription);
+      font-size: 0.86rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-gold-deep);
+      font-weight: 500;
     }}
 
     /* =========================================
-       READABLE STATIONERY TYPOGRAPHY
+       FORMAL LETTERHEAD & TYPOGRAPHY
        ========================================= */
-    .card-eyebrow {{
-      font-family: var(--font-sans);
-      font-size: 0.74rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--color-slate);
-      font-weight: 500;
-      margin-bottom: 1.05rem;
-    }}
-
     .blessing-line {{
       font-family: var(--font-inscription);
       font-size: 0.82rem;
@@ -1142,127 +1088,210 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       height: 1px;
       background: var(--color-gold);
       opacity: 0.45;
-      margin: 2rem auto;
+      margin: 1.9rem auto;
     }}
 
+    /* Compact Non-Repetitive Intro Day Switcher */
+    .intro-rsvp-note {{
+      max-width: 540px;
+      margin: 0 auto;
+    }}
+
+    .intro-note-text {{
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      color: var(--color-charcoal);
+      line-height: 1.6;
+      margin-bottom: 1.1rem;
+    }}
+
+    .intro-note-text strong {{
+      color: var(--color-ink);
+      font-weight: 600;
+    }}
+
+    .day-jump-row {{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }}
+
+    .day-jump-pill {{
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.52rem 1.05rem;
+      border-radius: 999px;
+      background: var(--color-card-soft);
+      border: 1px solid var(--color-border-subtle);
+      color: var(--color-charcoal);
+      text-decoration: none;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }}
+
+    .day-jump-pill:hover {{
+      background: var(--color-powder-pill);
+      border-color: var(--color-powder-border);
+      transform: translateY(-1px);
+    }}
+
+    .jump-day-num {{
+      font-weight: 600;
+      color: var(--color-ink);
+    }}
+
+    .jump-sep {{
+      color: var(--color-gold);
+    }}
+
+    .jump-day-date {{
+      color: var(--color-slate);
+    }}
+
+    .jump-check {{
+      display: none;
+      color: #255D43;
+      font-weight: 700;
+      margin-left: 0.1rem;
+    }}
+
+    .jump-check.is-opened {{
+      display: inline;
+    }}
+
+    /* Event Card Titles */
     .card-script-title {{
       font-size: clamp(2.25rem, 4.5vw, 3.3rem);
       line-height: 1.36;
       color: var(--color-gold);
-      padding: 0.22em 0.75rem 0.12em;
-      margin-bottom: 0.75rem;
+      padding: 0.28em 0.75rem 0.12em;
+      margin-bottom: 0.65rem;
     }}
 
-    .card-script-subtitle {{
-      font-size: clamp(1.85rem, 3.8vw, 2.55rem);
-      line-height: 1.38;
-      color: var(--color-gold);
-      padding: 0.18em 0.6rem 0.1em;
-      margin-bottom: 1.15rem;
+    .card-script-title-spacious {{
+      margin-bottom: 1.45rem;
     }}
 
     .card-readable-lead {{
       font-family: var(--font-serif);
-      font-size: 1.24rem;
+      font-size: 1.22rem;
       color: var(--color-charcoal);
-      line-height: 1.65;
+      line-height: 1.62;
       max-width: 520px;
-      margin: 0 auto 1.8rem;
+      margin: 0 auto 1.75rem;
     }}
 
     /* =========================================
-       AT-A-GLANCE SCHEDULE OVERVIEW (Inside Letterhead Card)
+       UNIFIED SATURDAY CARD (PART 1 + PART 2)
        ========================================= */
-    .glance-box {{
-      text-align: left;
-      background: var(--color-card-soft);
-      border: 1px solid var(--color-border-subtle);
-      border-radius: 6px;
-      padding: 1.6rem 1.7rem;
-      margin-top: 0.4rem;
+    .wedding-part {{
+      margin-top: 0.25rem;
     }}
 
-    .glance-header {{
-      text-align: center;
-      margin-bottom: 1.25rem;
-    }}
-
-    .glance-heading {{
-      font-family: var(--font-inscription);
-      font-size: 0.92rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--color-ink);
-      font-weight: 600;
-      margin-bottom: 0.35rem;
-    }}
-
-    .glance-sub {{
+    .part-time-pill {{
+      display: inline-block;
       font-family: var(--font-sans);
-      font-size: 0.88rem;
-      color: var(--color-slate);
-      line-height: 1.55;
-    }}
-
-    .glance-list {{
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-    }}
-
-    .glance-item {{
-      display: block;
-      text-decoration: none;
-      background: #FFFFFF;
-      border: 1px solid var(--color-border-subtle);
-      border-left: 3px solid var(--color-powder-border);
-      border-radius: 4px;
-      padding: 0.95rem 1.15rem;
-      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-    }}
-
-    .glance-item:hover {{
-      border-color: var(--color-powder-border);
-      border-left-color: var(--color-gold);
-      transform: translateX(2px);
-      box-shadow: 0 4px 14px rgba(34, 32, 28, 0.05);
-    }}
-
-    .glance-day {{
-      font-family: var(--font-sans);
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--color-gold-deep);
+      background: var(--color-card-soft);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: 999px;
+      padding: 0.3rem 0.95rem;
       font-weight: 600;
-      margin-bottom: 0.15rem;
+      margin-bottom: 0.65rem;
     }}
 
-    .glance-title {{
+    .part-time-pill-on-blue {{
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(132, 156, 158, 0.38);
+      color: var(--color-ink);
+    }}
+
+    .part-heading {{
       font-family: var(--font-serif);
-      font-size: 1.32rem;
+      font-size: clamp(1.65rem, 3.4vw, 2.05rem);
       font-weight: 600;
       color: var(--color-ink);
       line-height: 1.25;
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.35rem;
     }}
 
-    .glance-meta {{
+    .part-subline {{
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      color: var(--color-slate);
+      margin-bottom: 1.35rem;
+      line-height: 1.55;
+    }}
+
+    .part-subline strong {{
+      color: var(--color-charcoal);
+      font-weight: 600;
+    }}
+
+    .part-bridge {{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      margin: 2rem auto;
+      max-width: 440px;
+    }}
+
+    .part-bridge-line {{
+      flex: 1;
+      height: 1px;
+      background: rgba(173, 151, 110, 0.35);
+    }}
+
+    .part-bridge-label {{
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.02rem;
+      color: var(--color-gold-deep);
+      white-space: nowrap;
+    }}
+
+    /* Signature Villa Aurelia Powder-Blue Cardstock Inset inside Day 2 */
+    .villa-inset-panel {{
+      background-color: var(--color-villa-blue);
+      border: 1px solid rgba(132, 156, 158, 0.36);
+      border-radius: 8px;
+      padding: 1.85rem 1.65rem 1.75rem;
+      margin: 0 auto 2rem;
+      max-width: 560px;
+    }}
+
+    .villa-monogram-wrap {{
+      width: 54px;
+      margin: 0 auto 1rem;
+    }}
+
+    .ed-monogram-img {{
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }}
+
+    .saturday-rsvp-box {{
+      padding-top: 0.35rem;
+      scroll-margin-top: 5rem;
+    }}
+
+    .rsvp-helper-note {{
       font-family: var(--font-sans);
       font-size: 0.88rem;
-      color: var(--color-charcoal);
-      margin-bottom: 0.15rem;
-    }}
-
-    .glance-attire {{
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
       color: var(--color-slate);
-    }}
-
-    .glance-footer {{
-      text-align: center;
+      max-width: 490px;
+      margin: 0 auto 1.15rem;
+      line-height: 1.58;
     }}
 
     /* =========================================
@@ -1271,7 +1300,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     .details-list {{
       text-align: left;
       max-width: 540px;
-      margin: 0 auto 1.85rem;
+      margin: 0 auto 1.65rem;
       background: var(--color-card-soft);
       border: 1px solid var(--color-border-subtle);
       border-radius: 6px;
@@ -1279,15 +1308,16 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     .details-list-blue {{
-      background: rgba(255, 255, 255, 0.62);
-      border-color: rgba(136, 158, 160, 0.35);
+      background: rgba(255, 255, 255, 0.68);
+      border-color: rgba(136, 158, 160, 0.34);
+      margin-bottom: 1.35rem;
     }}
 
     .detail-row {{
       display: grid;
-      grid-template-columns: 112px 1fr;
-      gap: 0.75rem 1.15rem;
-      padding: 0.95rem 1.25rem;
+      grid-template-columns: 108px 1fr;
+      gap: 0.65rem 1.1rem;
+      padding: 0.9rem 1.2rem;
       border-bottom: 1px solid rgba(173, 151, 110, 0.16);
       align-items: baseline;
     }}
@@ -1307,7 +1337,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
     .detail-value {{
       font-family: var(--font-sans);
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       color: var(--color-charcoal);
       line-height: 1.6;
     }}
@@ -1319,21 +1349,49 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
     .venue-highlight {{
       font-family: var(--font-serif);
-      font-size: 1.22rem;
+      font-size: 1.2rem;
       font-weight: 600;
       color: var(--color-ink);
     }}
 
+    .gold-star {{
+      color: var(--color-gold-deep);
+    }}
+
+    /* Vatican Arrival Map */
+    .vatican-map-frame {{
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto 1.15rem;
+      padding: 0.55rem;
+      background: #FFFFFF;
+      border: 1px solid rgba(173, 151, 110, 0.24);
+      border-radius: 4px;
+    }}
+
+    .vatican-map-img {{
+      width: 100%;
+      height: auto;
+      display: block;
+    }}
+
     /* =========================================
-       SOFT ROUNDED PILL ACTIONS (Zero Gold Boxy Buttons!)
+       SOFT ROUNDED PILL ACTIONS (No Gold Boxy Buttons)
        ========================================= */
+    .card-rsvp-footer {{
+      margin-top: 0.25rem;
+    }}
+
     .pill-actions {{
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 0.85rem;
+      gap: 0.8rem;
       flex-wrap: wrap;
-      margin-top: 0.25rem;
+    }}
+
+    .pill-actions-compact {{
+      gap: 0.65rem;
     }}
 
     .pill-btn {{
@@ -1342,20 +1400,24 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       justify-content: center;
       gap: 0.5rem;
       border-radius: 999px;
-      padding: 0.78rem 1.65rem;
+      padding: 0.8rem 1.7rem;
       text-decoration: none;
       font-family: var(--font-sans);
-      font-size: 0.82rem;
-      letter-spacing: 0.04em;
+      font-size: 0.83rem;
+      letter-spacing: 0.03em;
       font-weight: 500;
       transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }}
+
+    .pill-sm {{
+      padding: 0.58rem 1.25rem;
+      font-size: 0.78rem;
     }}
 
     .pill-btn:hover {{
       transform: translateY(-1px);
     }}
 
-    /* Primary soft powder-blue stationery pill */
     .pill-primary {{
       background: var(--color-powder-pill);
       color: var(--color-ink);
@@ -1368,20 +1430,6 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       box-shadow: 0 4px 12px rgba(45, 65, 68, 0.08);
     }}
 
-    /* Crisp white pill on powder-blue Villa Aurelia card */
-    .pill-on-blue {{
-      background: #FFFFFF;
-      color: var(--color-ink);
-      border: 1px solid rgba(132, 156, 158, 0.52);
-    }}
-
-    .pill-on-blue:hover {{
-      background: #F6FAFA;
-      border-color: var(--color-slate);
-      box-shadow: 0 4px 12px rgba(45, 65, 68, 0.08);
-    }}
-
-    /* Subtle outline pill for secondary links (Google Maps, Guide) */
     .pill-outline {{
       background: #FFFFFF;
       color: var(--color-slate);
@@ -1394,123 +1442,46 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     .pill-outline-on-blue {{
-      background: transparent;
+      background: rgba(255, 255, 255, 0.72);
       color: var(--color-charcoal);
-      border: 1px solid rgba(94, 108, 110, 0.42);
+      border: 1px solid rgba(114, 134, 136, 0.45);
     }}
 
     .pill-outline-on-blue:hover {{
-      background: rgba(255, 255, 255, 0.55);
+      background: #FFFFFF;
       border-color: var(--color-ink);
     }}
 
-    /* =========================================
-       VATICAN ARRIVAL MAP & STEPS
-       ========================================= */
-    .vatican-arrival-block {{
-      margin: 0.2rem 0;
-    }}
-
-    .vatican-cutoff-banner {{
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.2rem;
-      background: var(--color-powder-pill);
-      border: 1px solid var(--color-powder-border);
-      border-radius: 6px;
-      padding: 0.9rem 1.55rem;
-      margin-bottom: 1.45rem;
-      max-width: 100%;
-    }}
-
-    .vatican-cutoff-banner strong {{
-      font-family: var(--font-sans);
-      font-size: 0.92rem;
-      color: var(--color-ink);
-      font-weight: 600;
-    }}
-
-    .vatican-cutoff-banner span {{
-      font-family: var(--font-sans);
-      font-size: 0.84rem;
-      color: var(--color-slate);
-    }}
-
-    .vatican-map-frame {{
-      width: 100%;
-      max-width: 580px;
-      margin: 0 auto 1.6rem;
-      padding: 0.6rem;
-      background: #FFFFFF;
-      border: 1px solid rgba(173, 151, 110, 0.24);
-      border-radius: 4px;
-    }}
-
-    .vatican-map-img {{
-      width: 100%;
-      height: auto;
-      display: block;
-    }}
-
-    .vatican-steps {{
-      max-width: 520px;
-      margin: 0 auto 1.65rem;
-      text-align: left;
+    .opened-pill-row {{
+      min-height: 1.65rem;
+      margin-top: 0.65rem;
       display: flex;
-      flex-direction: column;
-      gap: 1.05rem;
-    }}
-
-    .vatican-step {{
-      display: flex;
-      align-items: flex-start;
-      gap: 0.85rem;
-    }}
-
-    .step-num {{
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--color-powder-pill);
-      border: 1px solid var(--color-powder-border);
-      color: var(--color-ink);
-      font-family: var(--font-sans);
-      font-size: 0.78rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      margin-top: 0.15rem;
+      align-items: center;
     }}
 
-    .step-title {{
+    .rsvp-opened-badge {{
+      display: none;
       font-family: var(--font-sans);
-      font-size: 0.93rem;
-      color: var(--color-ink);
+      font-size: 0.74rem;
+      color: #255D43;
+      background: #E8F3ED;
+      border: 1px solid rgba(37, 93, 67, 0.26);
+      border-radius: 999px;
+      padding: 0.24rem 0.8rem;
       font-weight: 600;
-      margin-bottom: 0.15rem;
     }}
 
-    .gold-star {{
-      color: var(--color-gold-deep);
+    .rsvp-opened-badge.is-opened {{
+      display: inline-flex;
+      align-items: center;
     }}
 
-    .step-detail {{
-      font-family: var(--font-sans);
-      font-size: 0.88rem;
-      color: var(--color-slate);
-      line-height: 1.55;
-    }}
-
-    /* =========================================
-       SPANISH STEPS ARCHITECTURAL VIGNETTE (Card 1)
-       ========================================= */
+    /* Spanish Steps Architectural Vignette (Sunday Card) */
     .spanish-steps-vignette {{
       width: 100%;
-      max-width: 410px;
-      margin: 2.3rem auto 0.2rem;
+      max-width: 400px;
+      margin: 1.75rem auto 0.2rem;
     }}
 
     .spanish-steps-img {{
@@ -1521,43 +1492,20 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     /* =========================================
-       KINDLY REPLY / RSVP SECTION
+       COMPACT CLOSING FOOTER (No Redundant RSVP Block)
        ========================================= */
-    .rsvp-band {{
-      scroll-margin-top: 4.5rem;
+    .site-footer {{
+      border-top: 1px solid var(--color-border-subtle);
+      padding: 3.2rem 1.5rem 3.6rem;
+      text-align: center;
     }}
 
-    .rsvp-headline {{
-      font-size: clamp(2.55rem, 5vw, 3.5rem);
-      line-height: 1.35;
-      color: var(--color-gold);
-      padding: 0.2em 0.6rem 0.1em;
-      margin-top: 0.2rem;
-      margin-bottom: 0.95rem;
+    .footer-parchment {{
+      background: var(--color-parchment);
     }}
 
-    .rsvp-deadline-pill {{
-      display: inline-block;
-      font-family: var(--font-sans);
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--color-ink);
-      font-weight: 600;
-      padding: 0.45rem 1.25rem;
-      border-radius: 999px;
-      border: 1px solid var(--color-powder-border);
-      background: var(--color-powder-pill);
-      margin-bottom: 1.2rem;
-    }}
-
-    .rsvp-lead {{
-      font-family: var(--font-sans);
-      font-size: 0.96rem;
-      color: var(--color-charcoal);
-      margin: 0 auto 1.25rem;
-      max-width: 520px;
-      line-height: 1.65;
+    .footer-mist {{
+      background: #ECF1F1;
     }}
 
     .rsvp-progress-pill {{
@@ -1569,11 +1517,11 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--color-slate);
-      background: var(--color-card-soft);
+      background: #FFFFFF;
       border: 1px solid var(--color-border-subtle);
       border-radius: 999px;
-      padding: 0.38rem 1.05rem;
-      margin-bottom: 1.7rem;
+      padding: 0.42rem 1.15rem;
+      margin-bottom: 1.15rem;
       font-weight: 500;
       transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
     }}
@@ -1585,120 +1533,13 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       font-weight: 600;
     }}
 
-    .rsvp-cards-stack {{
-      display: flex;
-      flex-direction: column;
-      gap: 1.15rem;
-      margin-bottom: 2rem;
-      text-align: left;
-    }}
-
-    .rsvp-event-card {{
-      background: var(--color-card-soft);
-      border: 1px solid var(--color-border-subtle);
-      border-radius: 8px;
-      padding: 1.55rem 1.65rem;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }}
-
-    .rsvp-event-card:hover {{
-      border-color: var(--color-powder-border);
-      box-shadow: 0 8px 24px rgba(34, 32, 28, 0.05);
-    }}
-
-    .rsvp-card-header {{
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.75rem;
-    }}
-
-    .rsvp-title-group {{
-      display: flex;
-      align-items: flex-start;
-      gap: 0.85rem;
-    }}
-
-    .rsvp-step-num {{
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--color-powder-pill);
-      border: 1px solid var(--color-powder-border);
-      color: var(--color-ink);
-      font-family: var(--font-sans);
-      font-size: 0.82rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 0.2rem;
-    }}
-
-    .rsvp-card-day {{
-      font-family: var(--font-sans);
-      font-size: 0.74rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--color-gold-deep);
-      font-weight: 600;
-      margin-bottom: 0.15rem;
-    }}
-
-    .rsvp-card-title {{
-      font-family: var(--font-serif);
-      font-size: 1.52rem;
-      font-weight: 600;
-      color: var(--color-ink);
-      line-height: 1.22;
-      margin-bottom: 0.15rem;
-    }}
-
-    .rsvp-card-venue {{
-      font-family: var(--font-sans);
-      font-size: 0.85rem;
-      color: var(--color-slate);
-    }}
-
-    .rsvp-opened-badge {{
-      display: none;
-      font-family: var(--font-sans);
-      font-size: 0.72rem;
-      color: #255D43;
-      background: #E8F3ED;
-      border: 1px solid rgba(37, 93, 67, 0.26);
-      border-radius: 999px;
-      padding: 0.22rem 0.7rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }}
-
-    .rsvp-opened-badge.is-opened {{
-      display: inline-flex;
-      align-items: center;
-    }}
-
-    .rsvp-card-detail {{
+    .footer-rsvp-note {{
       font-family: var(--font-sans);
       font-size: 0.9rem;
       color: var(--color-charcoal);
-      line-height: 1.58;
-      margin-bottom: 1.15rem;
-    }}
-
-    .rsvp-card-cta {{
-      padding: 0.78rem 1.55rem;
-    }}
-
-    .rsvp-email-note {{
-      padding: 1.35rem 0.75rem 0.35rem;
-      border-top: 1px solid var(--color-border-subtle);
-      font-family: var(--font-sans);
-      font-size: 0.88rem;
-      color: var(--color-slate);
       line-height: 1.7;
+      max-width: 480px;
+      margin: 0 auto 2rem;
     }}
 
     .rsvp-email-link {{
@@ -1713,35 +1554,18 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       border-bottom-color: var(--color-ink);
     }}
 
-    /* Footer */
-    .site-footer {{
-      background: var(--color-parchment);
-      border-top: 1px solid var(--color-border-subtle);
-      padding: 3rem 1.5rem;
-      text-align: center;
-    }}
-
     .footer-monogram {{
-      width: 60px;
-      height: 52px;
-      margin: 0 auto 0.9rem;
+      width: 58px;
+      height: 50px;
+      margin: 0 auto 0.85rem;
     }}
 
     .footer-names {{
       font-family: var(--font-inscription);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--color-charcoal);
-      margin-bottom: 0.3rem;
-    }}
-
-    .footer-place {{
-      font-family: var(--font-sans);
-      font-size: 0.78rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--color-slate);
     }}
 
     /* =========================================
@@ -1765,20 +1589,17 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
        ========================================= */
     @media (max-width: 768px) {{
       .sticky-nav {{
-        padding: 0.6rem 1.1rem;
+        padding: 0.58rem 1rem;
       }}
       .sticky-brand-text {{
-        font-size: 0.8rem;
+        font-size: 0.78rem;
       }}
-      .sticky-rsvp-pill {{
-        padding: 0.45rem 1rem;
-        font-size: 0.7rem;
+      .sticky-nav-pill {{
+        padding: 0.36rem 0.75rem;
+        font-size: 0.68rem;
       }}
       .stationery-band {{
         padding: 2.1rem 0.85rem;
-      }}
-      .saturday-stack {{
-        gap: 1.9rem;
       }}
       .stationery-card::before {{
         inset: 8px;
@@ -1798,67 +1619,46 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       }}
       .card-crest-wrap {{
         width: 146px;
-        margin-bottom: 1.05rem;
+        margin-bottom: 1rem;
       }}
       .crest-in-arch {{
         margin-top: -3.5rem;
-      }}
-      .card-monogram-wrap {{
-        width: 60px;
-        margin-bottom: 0.95rem;
-      }}
-      .monogram-in-arch {{
-        margin-top: -2.9rem;
-      }}
-      .glance-box {{
-        padding: 1.25rem 1rem;
       }}
       .detail-row {{
         grid-template-columns: 1fr;
         gap: 0.2rem;
         padding: 0.85rem 1rem;
       }}
+      .villa-inset-panel {{
+        padding: 1.5rem 1.05rem 1.45rem;
+      }}
       .pill-btn {{
         width: 100%;
       }}
-      .rsvp-event-card {{
-        padding: 1.3rem 1.15rem;
-      }}
-      .rsvp-headline {{
-        margin-top: 0.15rem;
+      .pill-sm {{
+        width: 100%;
       }}
       .spanish-steps-vignette {{
         max-width: 300px;
-        margin-top: 1.85rem;
+        margin-top: 1.45rem;
       }}
     }}
 
     @media (max-width: 480px) {{
-      .h1-mega {{
-        font-size: clamp(2.6rem, 11vw, 3.4rem);
+      .sticky-brand-text {{
+        display: none;
       }}
-      .hero-rsvp-link {{
-        padding: 0.75rem 1.3rem;
-        font-size: 0.72rem;
-        letter-spacing: 0.1em;
+      .h1-mega {{
+        font-size: clamp(2.7rem, 11vw, 3.5rem);
       }}
       .script-couple-name {{
         font-size: clamp(1.75rem, 7.6vw, 2.35rem);
       }}
       .card-script-title {{
-        font-size: clamp(1.85rem, 7.8vw, 2.45rem);
-      }}
-      .card-script-subtitle {{
-        font-size: clamp(1.65rem, 6.8vw, 2.1rem);
-      }}
-      .rsvp-headline {{
-        font-size: clamp(2.1rem, 8.6vw, 2.65rem);
+        font-size: clamp(1.9rem, 8vw, 2.5rem);
       }}
       .crest-in-arch {{
         margin-top: -2.75rem;
-      }}
-      .monogram-in-arch {{
-        margin-top: -2.35rem;
       }}
     }}
   </style>
@@ -1872,16 +1672,18 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     </div>
   </div>
 
-  <!-- Subtle Sticky Top Navigation -->
-  <nav id="stickyNav" class="sticky-nav" aria-label="Wedding navigation">
+  <!-- Subtle Sticky Top Day Navigation -->
+  <nav id="stickyNav" class="sticky-nav" aria-label="Wedding days navigation">
     <a href="#top" class="sticky-brand">
       <span class="sticky-brand-monogram">{ed_gold_nav}</span>
       <span class="sticky-brand-text">Elia &amp; Daniel</span>
     </a>
-    <a href="#rsvp" class="sticky-rsvp-pill">RSVP &rarr;</a>
+    <div class="sticky-day-links">
+{sticky_links_html}
+    </div>
   </nav>
 
-  <!-- Fullscreen Cinematic Hero -->
+  <!-- Clean Fullscreen Cinematic Hero -->
   <header class="hero" id="top">
     <video autoplay loop muted playsinline preload="auto" class="hero-bg-video">
       <source src="/Elia%20wedding.mp4" type="video/mp4">
@@ -1893,13 +1695,11 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
     <div class="hero-content">
       <h1 class="h1-mega">Elia &amp; Daniel</h1>
-      <div class="location-text">{tier['hero_dates']}</div>
-      <div class="hero-date">{tier['hero_sub']}</div>
-      <a href="#rsvp" class="hero-rsvp-link">RSVP by 31 January 2027 &rarr;</a>
+      <div class="hero-dates-line">{tier['hero_dates']}</div>
     </div>
 
     <a href="#invitation" class="scroll-down">
-      <span>Schedule &amp; Details</span>
+      <span>Scroll to Invitation</span>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 13l5 5 5-5M7 6l5 5 5-5"/></svg>
     </a>
   </header>
@@ -1907,7 +1707,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
   <!-- Main Stationery Suite Content -->
   <main class="page-body">
 
-    <!-- FORMAL INVITATION LETTERHEAD + AT-A-GLANCE OVERVIEW -->
+    <!-- FORMAL INVITATION LETTERHEAD -->
     <section class="stationery-band band-parchment" id="invitation">
       <article class="stationery-card card-cotton reveal-item" style="--delay: 0.05s;">
         <div class="card-botanical-top" aria-hidden="true">
@@ -1944,22 +1744,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
           <div class="card-gold-hairline" aria-hidden="true"></div>
 
-          <!-- Easy-to-Scan Schedule Overview -->
-          <div class="glance-box">
-            <div class="glance-header">
-              <h2 class="glance-heading">{tier['overview_title']}</h2>
-              <p class="glance-sub">{tier['overview_sub']}</p>
-            </div>
-            <div class="glance-list">
-{overview_items_html}
-            </div>
-            <div class="glance-footer">
-              <a href="#rsvp" class="pill-btn pill-primary">
-                <span>Jump to RSVP Forms</span>
-                <span aria-hidden="true">&darr;</span>
-              </a>
-            </div>
-          </div>
+{intro_day_bar_html}
         </div>
 
         <div class="card-botanical-bottom" aria-hidden="true">
@@ -1968,46 +1753,20 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       </article>
     </section>
 
-{events_sections}    <!-- KINDLY REPLY / REGISTRATION SECTION (Matches Physical Card Reverse) -->
-    <section class="stationery-band {rsvp_band_class} rsvp-band" id="rsvp">
-      <article class="stationery-card card-cotton reveal-item" style="--delay: 0.05s;">
-        <div class="card-botanical-top" aria-hidden="true">
-          {rsvp_top}
-        </div>
+{events_sections}  </main>
 
-        <div class="card-inner">
-          <h2 class="rsvp-headline">Kindly Reply</h2>
-          <div class="rsvp-deadline-pill">Deadline: 31 January 2027</div>
-          <p class="rsvp-lead">
-            {tier['rsvp_lead']}
-          </p>
-{progress_html}
-          <div class="rsvp-cards-stack">
-{rsvp_cards_html}
-          </div>
-
-          <div class="rsvp-email-note">
-            Prefer to register by email or have a question?<br>
-            Write to <a href="mailto:wedding@innamorati.ch?subject=Rome%20Wedding%20RSVP" class="rsvp-email-link">wedding@innamorati.ch</a>
-          </div>
-        </div>
-
-        <div class="card-botanical-bottom" aria-hidden="true">
-          {rsvp_bot}
-        </div>
-      </article>
-    </section>
-
-  </main>
-
-  <footer class="site-footer">
+  <!-- Compact Closing Footer -->
+  <footer class="site-footer {footer_band_class}">
+{progress_html}    <p class="footer-rsvp-note">
+      Kindly reply by <strong>31 January 2027</strong>.<br>
+      Questions or prefer to reply by email? Write to
+      <a href="mailto:wedding@innamorati.ch?subject=Rome%20Wedding%20RSVP" class="rsvp-email-link">wedding@innamorati.ch</a>
+    </p>
     <div class="footer-monogram">{ed_gold_footer}</div>
     <div class="footer-names">Elia Mercedes Innamorati &amp; Daniel Alexander Meister</div>
-    <div class="footer-place">Rome &middot; April 2027</div>
   </footer>
 
   <script>
-    const PAGE_SLUG = '{slug}';
     const PAGE_EVENT_KEYS = {event_keys_js};
     const STORAGE_KEY = 'rome_rsvp_opened_v1';
 
@@ -2016,10 +1775,10 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       if (!progressBar || PAGE_EVENT_KEYS.length <= 1) return;
       const openedCount = PAGE_EVENT_KEYS.filter(k => Boolean(saved[k])).length;
       if (openedCount >= PAGE_EVENT_KEYS.length) {{
-        progressBar.textContent = '✓ All ' + PAGE_EVENT_KEYS.length + ' forms opened';
+        progressBar.textContent = '✓ All ' + PAGE_EVENT_KEYS.length + ' RSVP forms opened';
         progressBar.classList.add('is-complete');
       }} else {{
-        progressBar.textContent = openedCount + ' of ' + PAGE_EVENT_KEYS.length + ' forms opened';
+        progressBar.textContent = openedCount + ' of ' + PAGE_EVENT_KEYS.length + ' RSVP forms opened';
         progressBar.classList.remove('is-complete');
       }}
     }}
@@ -2068,10 +1827,33 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       const nav = document.getElementById('stickyNav');
       const hero = document.querySelector('.hero');
       if (!nav || !hero) return;
+
+      const navLinks = Array.from(document.querySelectorAll('[data-nav-section]'));
+      const sections = navLinks
+        .map(link => ({{
+          link,
+          el: document.getElementById(link.getAttribute('data-nav-section'))
+        }}))
+        .filter(item => item.el);
+
       const onScroll = () => {{
         const threshold = hero.offsetHeight * 0.72;
         nav.classList.toggle('visible', window.scrollY > threshold);
+
+        if (sections.length) {{
+          const scrollMarker = window.scrollY + window.innerHeight * 0.35;
+          let activeId = null;
+          sections.forEach(item => {{
+            if (item.el.offsetTop <= scrollMarker) {{
+              activeId = item.el.id;
+            }}
+          }});
+          sections.forEach(item => {{
+            item.link.classList.toggle('is-active', item.el.id === activeId);
+          }});
+        }}
       }};
+
       window.addEventListener('scroll', onScroll, {{ passive: true }});
       onScroll();
     }}
@@ -2089,7 +1871,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
             observer.unobserve(entry.target);
           }}
         }});
-      }}, {{ threshold: 0.06, rootMargin: '0px 0px -20px 0px' }});
+      }}, {{ threshold: 0.05, rootMargin: '0px 0px -20px 0px' }});
       reveals.forEach(el => observer.observe(el));
     }}
 
