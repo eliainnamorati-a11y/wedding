@@ -71,7 +71,7 @@ TIERS = [
 ]
 
 
-def img_tag(path_from_root: str, rel: str, alt: str, css_class: str = '', version: str = '4') -> str:
+def img_tag(path_from_root: str, rel: str, alt: str, css_class: str = '', version: str = '5') -> str:
     cls = f' class="{css_class}"' if css_class else ''
     web_src = f'/{path_from_root}?v={version}'
     local_src = f'{rel}{path_from_root}?v={version}'
@@ -237,7 +237,7 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
         rel,
         'Architectural illustration of Villa Aurelia, Rome',
         'venue-sketch-img',
-        version='1'
+        version='2'
     )
     ed_gold = img_tag('assets/images/invitation/ed_monogram_gold.png', rel, 'E &amp; D Monogram', 'ed-monogram-img')
 
@@ -484,7 +484,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
   <link rel="alternate icon" type="image/svg+xml" href="{rel}heart.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
 
   <style>
     @font-face {{
@@ -500,17 +500,16 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       --font-inscription: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
       --font-serif: 'Cormorant Garamond', Georgia, serif;
       --font-script: 'Mozart Script Thin', 'Great Vibes', cursive;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-      /* Pure all-gold engraved ink palette matching the physical invitation PDF */
+      /* Cohesive all-gold engraved ink palette matching the physical invitation PDF */
       --color-cotton: #FFFFFF;
       --color-parchment: #F6F4EF;
       --color-ivory: #FAF8F4;
       --color-gold: #AD976E;
-      --color-gold-deep: #8F774B;
-      --color-slate: #A6916A;
-      --color-charcoal: #947D54;
-      --color-ink: #826B41;
+      --color-gold-deep: #8A7248;
+      --color-slate: #A58F67;
+      --color-charcoal: #967F55;
+      --color-ink: #8A7248;
       --color-hairline: rgba(173, 151, 110, 0.35);
     }}
 
@@ -529,7 +528,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     body {{
       background-color: var(--color-parchment);
       color: var(--color-charcoal);
-      font-family: var(--font-sans);
+      font-family: var(--font-serif);
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
@@ -772,9 +771,9 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       width: max-content;
       z-index: 10;
       color: rgba(255, 255, 255, 0.86);
-      font-family: var(--font-sans);
-      font-size: 0.7rem;
-      letter-spacing: 0.22em;
+      font-family: var(--font-inscription);
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
       text-decoration: none;
       display: flex;
@@ -864,15 +863,6 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       height: auto;
       display: block;
       margin: 0 auto;
-      will-change: transform, opacity;
-    }}
-
-    .card-botanical-top .botanical-arch-img {{
-      transform-origin: center top;
-    }}
-
-    .card-botanical-bottom .botanical-arch-img {{
-      transform-origin: center bottom;
     }}
 
     .card-inner {{
@@ -910,8 +900,6 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       height: auto;
       display: block;
       margin: 0 auto;
-      transform-origin: center center;
-      will-change: transform, opacity;
     }}
 
     /* =========================================
@@ -1116,28 +1104,28 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
     .event-time {{
       font-family: var(--font-inscription);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--color-ink);
-      font-weight: 600;
-      margin-bottom: 0.65rem;
+      font-weight: 500;
+      margin-bottom: 0.55rem;
     }}
 
     .event-venue {{
       font-family: var(--font-serif);
       font-size: 1.55rem;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--color-ink);
       line-height: 1.3;
       margin-bottom: 0.3rem;
     }}
 
     .event-address {{
-      font-family: var(--font-sans);
-      font-size: 0.91rem;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
       color: var(--color-slate);
-      line-height: 1.65;
+      line-height: 1.6;
     }}
 
     .editorial-note {{
@@ -1145,20 +1133,20 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     .editorial-kicker {{
-      font-family: var(--font-sans);
-      font-size: 0.69rem;
+      font-family: var(--font-inscription);
+      font-size: 0.72rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--color-gold-deep);
-      font-weight: 600;
-      margin-bottom: 0.35rem;
+      font-weight: 500;
+      margin-bottom: 0.38rem;
     }}
 
     .editorial-text {{
-      font-family: var(--font-sans);
-      font-size: 0.92rem;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
       color: var(--color-charcoal);
-      line-height: 1.68;
+      line-height: 1.65;
       max-width: 460px;
       margin: 0 auto;
     }}
@@ -1180,8 +1168,8 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     .part-time-kicker {{
-      font-family: var(--font-sans);
-      font-size: 0.69rem;
+      font-family: var(--font-inscription);
+      font-size: 0.72rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--color-slate);
@@ -1191,7 +1179,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
     .part-heading {{
       font-family: var(--font-serif);
-      font-size: clamp(1.42rem, 2.7vw, 1.68rem);
+      font-size: clamp(1.45rem, 2.7vw, 1.72rem);
       font-weight: 500;
       letter-spacing: 0.03em;
       color: var(--color-gold);
@@ -1204,7 +1192,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       font-style: italic;
       font-size: 1.15rem;
       color: var(--color-slate);
-      margin-bottom: 1.55rem;
+      margin-bottom: 1.5rem;
       line-height: 1.55;
     }}
 
@@ -1284,18 +1272,18 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       gap: 0.55rem;
       text-decoration: none;
       font-family: var(--font-inscription);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--color-ink);
       padding: 0.4rem 0.15rem 0.35rem;
-      border-bottom: 1.5px solid var(--color-gold);
+      border-bottom: 1px solid var(--color-gold);
       transition: color 0.25s ease, border-color 0.25s ease;
     }}
 
     .editorial-rsvp-link:hover {{
-      color: var(--color-gold-deep);
+      color: var(--color-gold);
       border-bottom-color: var(--color-ink);
     }}
 
@@ -1327,11 +1315,11 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     .editorial-text-link {{
       display: inline-block;
       text-decoration: none;
-      font-family: var(--font-sans);
-      font-size: 0.82rem;
-      letter-spacing: 0.04em;
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      letter-spacing: 0.03em;
       color: var(--color-slate);
-      padding-bottom: 0.12rem;
+      padding-bottom: 0.1rem;
       border-bottom: 1px solid rgba(173, 151, 110, 0.45);
       transition: color 0.2s ease, border-color 0.2s ease;
     }}
@@ -1359,6 +1347,8 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       height: auto;
       display: block;
       margin: 0 auto;
+      transform-origin: center center;
+      will-change: transform, opacity;
     }}
 
     /* =========================================
@@ -1663,20 +1653,14 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       reveals.forEach(el => observer.observe(el));
     }}
 
-    function initBotanicalScrollAnimation() {{
+    function initDrawingScrollAnimation() {{
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {{
         return;
       }}
 
       const items = [];
-      document.querySelectorAll('.card-botanical-top .botanical-arch-img').forEach(el => {{
-        items.push({{ el, host: el.parentElement, role: 'top', y: 0, s: 1, r: 0, o: 1 }});
-      }});
-      document.querySelectorAll('.card-botanical-bottom .botanical-arch-img').forEach(el => {{
-        items.push({{ el, host: el.parentElement, role: 'bottom', y: 0, s: 1, r: 0, o: 1 }});
-      }});
-      document.querySelectorAll('.ed-crest-img').forEach(el => {{
-        items.push({{ el, host: el.parentElement, role: 'crest', y: 0, s: 1, r: 0, o: 1 }});
+      document.querySelectorAll('.venue-sketch-img, .spanish-steps-img').forEach(el => {{
+        items.push({{ el, host: el.parentElement, y: 0, s: 1, o: 1 }});
       }});
       if (!items.length) return;
 
@@ -1686,18 +1670,15 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
         const rect = item.host.getBoundingClientRect();
         const vh = window.innerHeight || 800;
         const center = rect.top + rect.height * 0.5;
-        const raw = (vh * 0.5 - center) / (vh * 0.72);
-        const p = Math.max(-1.25, Math.min(1.25, raw));
-        const bloom = Math.max(0, 1 - Math.abs(p) * 0.65);
+        const raw = (vh * 0.52 - center) / (vh * 0.72);
+        const p = Math.max(-1.2, Math.min(1.2, raw));
+        const focus = Math.max(0, 1 - Math.abs(p) * 0.72);
         const amp = window.innerWidth < 768 ? 0.65 : 1;
 
-        const dir = item.role === 'top' ? -1 : (item.role === 'bottom' ? 1 : -0.55);
-        const targetY = p * 15 * dir * amp;
-        const targetS = 0.91 + bloom * 0.12;
-        const swayAmp = item.role === 'crest' ? 0.9 : 1.75;
-        const targetR = Math.sin(p * Math.PI * 0.85) * swayAmp * (item.role === 'bottom' ? -1 : 1) * amp;
-        const targetO = Math.min(1, 0.36 + bloom * 0.78);
-        return {{ y: targetY, s: targetS, r: targetR, o: targetO }};
+        const targetY = -p * 18 * amp;
+        const targetS = 0.94 + focus * 0.08;
+        const targetO = Math.min(1, 0.25 + focus * 0.88);
+        return {{ y: targetY, s: targetS, o: targetO }};
       }}
 
       function applyImmediate() {{
@@ -1705,47 +1686,39 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
           const t = computeTarget(item);
           item.y = t.y;
           item.s = t.s;
-          item.r = t.r;
           item.o = t.o;
           item.el.style.transform =
-            'translate3d(0, ' + item.y.toFixed(2) + 'px, 0) scale(' + item.s.toFixed(4) + ') rotate(' + item.r.toFixed(2) + 'deg)';
+            'translate3d(0, ' + item.y.toFixed(2) + 'px, 0) scale(' + item.s.toFixed(4) + ')';
           item.el.style.opacity = item.o.toFixed(3);
         }});
       }}
 
       function tick() {{
         let moving = false;
-        const ease = 0.14;
+        const ease = 0.12;
         items.forEach(item => {{
           const t = computeTarget(item);
           const dy = t.y - item.y;
           const ds = t.s - item.s;
-          const dr = t.r - item.r;
           const do_ = t.o - item.o;
 
-          if (Math.abs(dy) > 0.04 || Math.abs(ds) > 0.0004 || Math.abs(dr) > 0.01 || Math.abs(do_) > 0.002) {{
+          if (Math.abs(dy) > 0.04 || Math.abs(ds) > 0.0004 || Math.abs(do_) > 0.002) {{
             moving = true;
             item.y += dy * ease;
             item.s += ds * ease;
-            item.r += dr * ease;
             item.o += do_ * ease;
           }} else {{
             item.y = t.y;
             item.s = t.s;
-            item.r = t.r;
             item.o = t.o;
           }}
 
           item.el.style.transform =
-            'translate3d(0, ' + item.y.toFixed(2) + 'px, 0) scale(' + item.s.toFixed(4) + ') rotate(' + item.r.toFixed(2) + 'deg)';
+            'translate3d(0, ' + item.y.toFixed(2) + 'px, 0) scale(' + item.s.toFixed(4) + ')';
           item.el.style.opacity = item.o.toFixed(3);
         }});
 
-        if (moving) {{
-          rafId = requestAnimationFrame(tick);
-        }} else {{
-          rafId = null;
-        }}
+        rafId = moving ? requestAnimationFrame(tick) : null;
       }}
 
       function schedule() {{
@@ -1771,12 +1744,12 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       document.addEventListener('DOMContentLoaded', () => {{
         initStickyNav();
         initScrollReveals();
-        initBotanicalScrollAnimation();
+        initDrawingScrollAnimation();
       }});
     }} else {{
       initStickyNav();
       initScrollReveals();
-      initBotanicalScrollAnimation();
+      initDrawingScrollAnimation();
     }}
 
     window.addEventListener('load', () => setTimeout(dismissPreloader, 900));
