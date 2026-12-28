@@ -192,6 +192,9 @@ def render_friday_card(rel: str, day_info: dict, band_class: str) -> str:
             <div class="event-time">6:00 PM</div>
             <div class="event-venue">Terrazza Ciampini</div>
             <div class="event-address">Piazza della Trinit&agrave; dei Monti, 2, Roma</div>
+            <div class="venue-map-link">
+              <a href="https://maps.google.com/?q=Terrazza+Ciampini+Piazza+della+Trinita+dei+Monti+2+Roma" target="_blank" rel="noopener" class="editorial-text-link">View on Google Maps</a>
+            </div>
 
             <div class="editorial-note">
               <div class="editorial-kicker">Dress Code</div>
@@ -204,9 +207,6 @@ def render_friday_card(rel: str, day_info: dict, band_class: str) -> str:
               <span>RSVP for {day_info['day_label']}</span>
               <span class="link-arrow" aria-hidden="true">&rarr;</span>
             </a>
-            <div class="secondary-links">
-              <a href="https://maps.google.com/?q=Terrazza+Ciampini+Piazza+della+Trinita+dei+Monti+2+Roma" target="_blank" rel="noopener" class="editorial-text-link">View on Google Maps</a>
-            </div>
           </div>
         </div>
 
@@ -875,7 +875,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
     .card-cross-wrap {{
       width: 24px;
-      margin: -2.2rem auto 1.35rem;
+      margin: -8.6rem auto 1.05rem;
     }}
 
     .vatican-cross-img {{
@@ -1452,7 +1452,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       }}
       .card-cross-wrap {{
         width: 20px;
-        margin: -1.45rem auto 1rem;
+        margin: -4.4rem auto 0.9rem;
       }}
       .card-crest-wrap {{
         width: 146px;
@@ -1494,6 +1494,9 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       }}
       .h1-mega {{
         font-size: clamp(2.7rem, 11vw, 3.5rem);
+      }}
+      .card-cross-wrap {{
+        margin: -3.8rem auto 0.85rem;
       }}
       .crest-in-arch {{
         margin-top: -2.75rem;
