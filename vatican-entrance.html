@@ -163,6 +163,15 @@
       height: auto;
       display: block;
       margin: 0 auto;
+      will-change: transform, opacity;
+    }
+
+    .card-botanical-top .botanical-arch-img {
+      transform-origin: center top;
+    }
+
+    .card-botanical-bottom .botanical-arch-img {
+      transform-origin: center bottom;
     }
 
     .card-inner {
@@ -316,12 +325,19 @@
       color: var(--color-gold-deep);
     }
 
-    /* Full-Bleed Villa Aurelia Powder-Blue Band */
+    .card-gold-hairline {
+      width: 56px;
+      height: 1px;
+      background: var(--color-gold);
+      opacity: 0.45;
+      margin: 2rem auto;
+    }
+
+    /* Villa Aurelia Transfer Section (Pure White Cotton) */
     .villa-band {
-      background-color: var(--color-villa-blue);
+      background-color: var(--color-cotton);
       width: 100%;
-      padding: 2.6rem 2.2rem;
-      margin-top: 2.2rem;
+      padding: 0 2.2rem;
     }
 
     .villa-band-inner {
@@ -351,7 +367,7 @@
 
     /* Bottom Action inside Card */
     .rsvp-inner {
-      padding-top: 2rem;
+      padding-top: 0.4rem;
       padding-bottom: 1.4rem;
     }
 
@@ -418,7 +434,7 @@
         margin: -1.45rem auto 1rem;
       }
       .villa-band {
-        padding: 2.2rem 1.45rem;
+        padding: 0 1.45rem;
       }
     }
 
@@ -512,8 +528,10 @@
         </div>
       </div>
 
-      <!-- Following the Ceremony: Villa Aurelia Band -->
+      <!-- Following the Ceremony: Villa Aurelia on White Cotton -->
       <div class="villa-band">
+        <div class="card-gold-hairline" aria-hidden="true"></div>
+
         <div class="villa-band-inner">
           <div class="villa-monogram-wrap">
             <img src="/assets/images/invitation/ed_monogram_gold.png?v=3" onerror="this.onerror=null;this.src='assets/images/invitation/ed_monogram_gold.png?v=3';" alt="E &amp; D Monogram">
@@ -525,6 +543,8 @@
             Private transportation will be provided from the Vatican directly to <strong>Villa Aurelia</strong> (Largo di Porta San Pancrazio, 1, Roma), where The Wedding Celebration begins at <strong>5:30 PM</strong>.
           </p>
         </div>
+
+        <div class="card-gold-hairline" aria-hidden="true"></div>
       </div>
 
       <div class="card-inner rsvp-inner">
@@ -580,6 +600,77 @@
       document.querySelectorAll('.js-back-link').forEach(link => {
         link.setAttribute('href', targetHref);
       });
+    })();
+
+    (function initBotanicalScrollAnimation() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      const items = [];
+      document.querySelectorAll('.card-botanical-top .botanical-arch-img').forEach(el => {
+        items.push({ el, host: el.parentElement, role: 'top', y: 0, s: 1, r: 0, o: 1 });
+      });
+      document.querySelectorAll('.card-botanical-bottom .botanical-arch-img').forEach(el => {
+        items.push({ el, host: el.parentElement, role: 'bottom', y: 0, s: 1, r: 0, o: 1 });
+      });
+      if (!items.length) return;
+
+      let rafId = null;
+
+      function computeTarget(item) {
+        const rect = item.host.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const center = rect.top + rect.height * 0.5;
+        const raw = (vh * 0.5 - center) / (vh * 0.72);
+        const p = Math.max(-1.25, Math.min(1.25, raw));
+        const bloom = Math.max(0, 1 - Math.abs(p) * 0.65);
+        const amp = window.innerWidth < 768 ? 0.65 : 1;
+
+        const dir = item.role === 'top' ? -1 : 1;
+        const targetY = p * 15 * dir * amp;
+        const targetS = 0.91 + bloom * 0.12;
+        const targetR = Math.sin(p * Math.PI * 0.85) * 1.75 * (item.role === 'bottom' ? -1 : 1) * amp;
+        const targetO = Math.min(1, 0.36 + bloom * 0.78);
+        return { y: targetY, s: targetS, r: targetR, o: targetO };
+      }
+
+      function applyImmediate() {
+        items.forEach(item => {
+          const t = computeTarget(item);
+          item.y = t.y; item.s = t.s; item.r = t.r; item.o = t.o;
+          item.el.style.transform =
+            'translate3d(0, ' + item.y.toFixed(2) + 'px, 0) scale(' + item.s.toFixed(4) + ') rotate(' + item.r.toFixed(2) + 'deg)';
+          item.el.style.opacity = item.o.toFixed(3);
+        });
+      }
+
+      function tick() {
+        let moving = false;
+        const ease = 0.14;
+        items.forEach(item => {
+          const t = computeTarget(item);
+          const dy = t.y - item.y, ds = t.s - item.s, dr = t.r - item.r, do_ = t.o - item.o;
+          if (Math.abs(dy) > 0.04 || Math.abs(ds) > 0.0004 || Math.abs(dr) > 0.01 || Math.abs(do_) > 0.002) {
+            moving = true;
+            item.y += dy * ease; item.s += ds * ease; item.r += dr * ease; item.o += do_ * ease;
+          } else {
+            item.y = t.y; item.s = t.s; item.r = t.r; item.o = t.o;
+          }
+          item.el.style.transform =
+            'translate3d(0, ' + item.y.toFixed(2) + 'px, 0) scale(' + item.s.toFixed(4) + ') rotate(' + item.r.toFixed(2) + 'deg)';
+          item.el.style.opacity = item.o.toFixed(3);
+        });
+        rafId = moving ? requestAnimationFrame(tick) : null;
+      }
+
+      function schedule() {
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      }
+
+      applyImmediate();
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
     })();
   </script>
 

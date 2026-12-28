@@ -298,8 +298,10 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
           </div>
         </div>
 
-        <!-- PART 2: THE WEDDING CELEBRATION (Full-Bleed Villa Aurelia Powder-Blue Band) -->
+        <!-- PART 2: THE WEDDING CELEBRATION (Villa Aurelia on White Cotton) -->
         <div class="villa-band">
+          <div class="card-gold-hairline" aria-hidden="true"></div>
+
           <div class="villa-band-inner">
             <div class="villa-monogram-wrap">
               {ed_gold}
@@ -327,6 +329,8 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
               <a href="https://maps.google.com/?q=Villa+Aurelia+Largo+di+Porta+San+Pancrazio+1+Roma" target="_blank" rel="noopener" class="editorial-text-link">View Villa Aurelia on Maps</a>
             </div>
           </div>
+
+          <div class="card-gold-hairline" aria-hidden="true"></div>
         </div>
 
         <!-- SINGLE UNIFIED RSVP FOR SATURDAY -->
@@ -857,6 +861,15 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       height: auto;
       display: block;
       margin: 0 auto;
+      will-change: transform, opacity;
+    }}
+
+    .card-botanical-top .botanical-arch-img {{
+      transform-origin: center top;
+    }}
+
+    .card-botanical-bottom .botanical-arch-img {{
+      transform-origin: center bottom;
     }}
 
     .card-inner {{
@@ -894,6 +907,8 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       height: auto;
       display: block;
       margin: 0 auto;
+      transform-origin: center center;
+      will-change: transform, opacity;
     }}
 
     /* =========================================
@@ -973,10 +988,11 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     .script-couple-name {{
-      font-size: clamp(2.15rem, 4.5vw, 3.2rem);
-      line-height: 1.38;
+      font-size: clamp(1.18rem, 5.4vw, 2.35rem);
+      line-height: 1.4;
       color: var(--color-gold);
-      padding: 0.2em 0.6rem 0.1em;
+      padding: 0.2em 0.35rem 0.1em;
+      white-space: nowrap;
       display: block;
     }}
 
@@ -1201,12 +1217,12 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       mix-blend-mode: multiply;
     }}
 
-    /* Seamless Full-Bleed Villa Aurelia Powder-Blue Band inside Day 2 */
+    /* Villa Aurelia Celebration Section (Pure White Cotton inside Day 2) */
     .villa-band {{
-      background-color: var(--color-villa-blue);
+      background-color: var(--color-cotton);
       width: 100%;
-      padding: 2.8rem 2.2rem 2.6rem;
-      margin: 2.1rem 0 0;
+      padding: 0 2.2rem;
+      margin: 0.25rem 0 0;
     }}
 
     .villa-band-inner {{
@@ -1227,7 +1243,7 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     }}
 
     .saturday-rsvp-inner {{
-      padding-top: 2.2rem;
+      padding-top: 0.35rem;
       padding-bottom: 1.5rem;
       scroll-margin-top: 5rem;
     }}
@@ -1446,10 +1462,10 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
         margin-top: -3.5rem;
       }}
       .villa-band {{
-        padding: 2.3rem 1.45rem 2.2rem;
+        padding: 0 1.45rem;
       }}
       .saturday-rsvp-inner {{
-        padding-top: 1.85rem;
+        padding-top: 0.25rem;
       }}
       .spanish-steps-vignette {{
         max-width: 300px;
@@ -1477,9 +1493,6 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       }}
       .h1-mega {{
         font-size: clamp(2.7rem, 11vw, 3.5rem);
-      }}
-      .script-couple-name {{
-        font-size: clamp(1.75rem, 7.6vw, 2.35rem);
       }}
       .card-script-title {{
         font-size: clamp(1.9rem, 8vw, 2.5rem);
@@ -1612,10 +1625,10 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
         nav.classList.toggle('visible', window.scrollY > threshold);
 
         if (sections.length) {{
-          const scrollMarker = window.scrollY + window.innerHeight * 0.35;
+          const triggerY = window.innerHeight * 0.35;
           let activeId = null;
           sections.forEach(item => {{
-            if (item.el.offsetTop <= scrollMarker) {{
+            if (item.el.getBoundingClientRect().top <= triggerY) {{
               activeId = item.el.id;
             }}
           }});
@@ -1646,6 +1659,102 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       reveals.forEach(el => observer.observe(el));
     }}
 
+    function initBotanicalScrollAnimation() {{
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {{
+        return;
+      }}
+
+      const items = [];
+      document.querySelectorAll('.card-botanical-top .botanical-arch-img').forEach(el => {{
+        items.push({{ el, host: el.parentElement, role: 'top', y: 0, s: 1, r: 0, o: 1 }});
+      }});
+      document.querySelectorAll('.card-botanical-bottom .botanical-arch-img').forEach(el => {{
+        items.push({{ el, host: el.parentElement, role: 'bottom', y: 0, s: 1, r: 0, o: 1 }});
+      }});
+      document.querySelectorAll('.ed-crest-img').forEach(el => {{
+        items.push({{ el, host: el.parentElement, role: 'crest', y: 0, s: 1, r: 0, o: 1 }});
+      }});
+      if (!items.length) return;
+
+      let rafId = null;
+
+      function computeTarget(item) {{
+        const rect = item.host.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const center = rect.top + rect.height * 0.5;
+        const raw = (vh * 0.5 - center) / (vh * 0.72);
+        const p = Math.max(-1.25, Math.min(1.25, raw));
+        const bloom = Math.max(0, 1 - Math.abs(p) * 0.65);
+        const amp = window.innerWidth < 768 ? 0.65 : 1;
+
+        const dir = item.role === 'top' ? -1 : (item.role === 'bottom' ? 1 : -0.55);
+        const targetY = p * 15 * dir * amp;
+        const targetS = 0.91 + bloom * 0.12;
+        const swayAmp = item.role === 'crest' ? 0.9 : 1.75;
+        const targetR = Math.sin(p * Math.PI * 0.85) * swayAmp * (item.role === 'bottom' ? -1 : 1) * amp;
+        const targetO = Math.min(1, 0.36 + bloom * 0.78);
+        return {{ y: targetY, s: targetS, r: targetR, o: targetO }};
+      }}
+
+      function applyImmediate() {{
+        items.forEach(item => {{
+          const t = computeTarget(item);
+          item.y = t.y;
+          item.s = t.s;
+          item.r = t.r;
+          item.o = t.o;
+          item.el.style.transform =
+            'translate3d(0, ' + item.y.toFixed(2) + 'px, 0) scale(' + item.s.toFixed(4) + ') rotate(' + item.r.toFixed(2) + 'deg)';
+          item.el.style.opacity = item.o.toFixed(3);
+        }});
+      }}
+
+      function tick() {{
+        let moving = false;
+        const ease = 0.14;
+        items.forEach(item => {{
+          const t = computeTarget(item);
+          const dy = t.y - item.y;
+          const ds = t.s - item.s;
+          const dr = t.r - item.r;
+          const do_ = t.o - item.o;
+
+          if (Math.abs(dy) > 0.04 || Math.abs(ds) > 0.0004 || Math.abs(dr) > 0.01 || Math.abs(do_) > 0.002) {{
+            moving = true;
+            item.y += dy * ease;
+            item.s += ds * ease;
+            item.r += dr * ease;
+            item.o += do_ * ease;
+          }} else {{
+            item.y = t.y;
+            item.s = t.s;
+            item.r = t.r;
+            item.o = t.o;
+          }}
+
+          item.el.style.transform =
+            'translate3d(0, ' + item.y.toFixed(2) + 'px, 0) scale(' + item.s.toFixed(4) + ') rotate(' + item.r.toFixed(2) + 'deg)';
+          item.el.style.opacity = item.o.toFixed(3);
+        }});
+
+        if (moving) {{
+          rafId = requestAnimationFrame(tick);
+        }} else {{
+          rafId = null;
+        }}
+      }}
+
+      function schedule() {{
+        if (!rafId) {{
+          rafId = requestAnimationFrame(tick);
+        }}
+      }}
+
+      applyImmediate();
+      window.addEventListener('scroll', schedule, {{ passive: true }});
+      window.addEventListener('resize', schedule, {{ passive: true }});
+    }}
+
     function dismissPreloader() {{
       const preloader = document.getElementById('sitePreloader');
       if (preloader && !preloader.classList.contains('loaded')) {{
@@ -1658,10 +1767,12 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       document.addEventListener('DOMContentLoaded', () => {{
         initStickyNav();
         initScrollReveals();
+        initBotanicalScrollAnimation();
       }});
     }} else {{
       initStickyNav();
       initScrollReveals();
+      initBotanicalScrollAnimation();
     }}
 
     window.addEventListener('load', () => setTimeout(dismissPreloader, 900));
