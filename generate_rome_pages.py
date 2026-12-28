@@ -397,6 +397,9 @@ def render_sunday_card(rel: str, day_info: dict, band_class: str) -> str:
               Panoramic Terrace, Seventh Floor<br>
               Piazza della Trinit&agrave; dei Monti, 6, Roma
             </div>
+            <div class="venue-map-link">
+              <a href="https://maps.google.com/?q=Hotel+Hassler+Roma+Piazza+della+Trinita+dei+Monti+6" target="_blank" rel="noopener" class="editorial-text-link">View on Google Maps</a>
+            </div>
 
             <div class="editorial-note">
               <div class="editorial-kicker">Dress Code</div>
@@ -412,9 +415,6 @@ def render_sunday_card(rel: str, day_info: dict, band_class: str) -> str:
               <span>RSVP for {day_info['day_label']}</span>
               <span class="link-arrow" aria-hidden="true">&rarr;</span>
             </a>
-            <div class="secondary-links">
-              <a href="https://maps.google.com/?q=Hotel+Hassler+Roma+Piazza+della+Trinita+dei+Monti+6" target="_blank" rel="noopener" class="editorial-text-link">View on Google Maps</a>
-            </div>
           </div>
 
           <figure class="spanish-steps-vignette">
@@ -1126,6 +1126,10 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       font-size: 1.12rem;
       color: var(--color-slate);
       line-height: 1.6;
+    }}
+
+    .venue-map-link {{
+      margin-top: 0.5rem;
     }}
 
     .editorial-note {{
