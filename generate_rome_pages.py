@@ -258,13 +258,14 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
 
           <!-- PART 1: THE NUPTIAL MASS -->
           <div class="wedding-part">
-            <div class="part-time-kicker">3:30 PM &middot; The Ceremony</div>
+            <div class="part-time-kicker">The Ceremony</div>
             <h3 class="part-heading">The Nuptial Mass</h3>
             <p class="part-subline">
               Celebrated by His Eminence Cardinal Fernando V&eacute;rgez Alzaga
             </p>
 
             <div class="event-details-flow">
+              <div class="event-time">3:30 PM</div>
               <div class="event-venue">Cappella del Coro (Choir Chapel)</div>
               <div class="event-address">St Peter's Basilica, Vatican City</div>
 
@@ -307,13 +308,14 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
               {ed_gold}
             </div>
 
-            <div class="part-time-kicker">5:30 PM &middot; Dinner &amp; Dancing</div>
+            <div class="part-time-kicker">Dinner &amp; Dancing</div>
             <h3 class="part-heading">The Wedding Celebration</h3>
             <p class="part-subline">
               An evening of celebration, dinner and dancing.
             </p>
 
             <div class="event-details-flow">
+              <div class="event-time">5:30 PM</div>
               <div class="event-venue">Villa Aurelia</div>
               <div class="event-address">Largo di Porta San Pancrazio, 1, Roma</div>
 
@@ -1177,20 +1179,21 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
 
     .part-time-kicker {{
       font-family: var(--font-sans);
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: var(--color-gold-deep);
-      font-weight: 600;
-      margin-bottom: 0.5rem;
+      color: var(--color-slate);
+      font-weight: 500;
+      margin-bottom: 0.4rem;
     }}
 
     .part-heading {{
       font-family: var(--font-serif);
-      font-size: clamp(1.75rem, 3.6vw, 2.2rem);
-      font-weight: 600;
-      color: var(--color-ink);
-      line-height: 1.24;
+      font-size: clamp(1.42rem, 2.7vw, 1.68rem);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--color-gold);
+      line-height: 1.3;
       margin-bottom: 0.4rem;
     }}
 
