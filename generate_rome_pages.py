@@ -277,6 +277,9 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
               <div class="event-time">3:30 PM</div>
               <div class="event-venue">Cappella del Coro (Choir Chapel)</div>
               <div class="event-address">St Peter's Basilica, Vatican City</div>
+              <div class="venue-map-link">
+                <a href="{web_guide}" onclick="this.href=location.protocol==='file:'?'{local_guide}':'{web_guide}'" class="editorial-text-link">Vatican Arrival Information &amp; Map &rarr;</a>
+              </div>
 
               <div class="editorial-note">
                 <div class="editorial-kicker">Dress Code</div>
@@ -286,10 +289,6 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
                   Gentlemen: Dark suits.
                 </p>
               </div>
-            </div>
-
-            <div class="secondary-links">
-              <a href="{web_guide}" onclick="this.href=location.protocol==='file:'?'{local_guide}':'{web_guide}'" class="editorial-text-link">Vatican Arrival Information &amp; Map &rarr;</a>
             </div>
 
             <figure class="venue-sketch-vignette">
