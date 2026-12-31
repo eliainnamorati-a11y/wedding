@@ -339,9 +339,6 @@ def render_saturday_card(slug: str, rel: str, day_info: dict, band_class: str, i
 
         <!-- SINGLE UNIFIED RSVP FOR SATURDAY -->
         <div class="card-inner saturday-rsvp-inner" id="saturday-rsvp">
-          <p class="rsvp-helper-note">
-            One short form covers both the Ceremony and Villa Aurelia Dinner (including your meal choice: Meat, Fish, or Vegetarian).
-          </p>
           <div class="card-actions card-actions-tight">
             <a href="{FORMS['saturday']}" target="_blank" rel="noopener" class="editorial-rsvp-link">
               <span>{rsvp_cta_label}</span>
