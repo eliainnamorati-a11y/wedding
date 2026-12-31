@@ -189,7 +189,7 @@
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--color-gold-deep);
-      margin-bottom: 1.45rem;
+      margin-bottom: 1.55rem;
     }
 
     .guide-title {
@@ -199,11 +199,11 @@
       font-feature-settings: "liga" 0, "dlig" 0;
       overflow: visible;
       font-size: clamp(0.98rem, 3.85vw, 1.82rem);
-      line-height: 1.4;
+      line-height: 1.56;
       color: var(--color-gold);
-      padding: 0.28em 0.35rem 0.12em;
+      padding: 0.34em 0.35rem 0.24em;
       white-space: nowrap;
-      margin: 0 auto 0.65rem;
+      margin: 0 auto 1.2rem;
     }
 
     .guide-subtitle {
@@ -419,30 +419,39 @@
 
     @media (max-width: 768px) {
       .guide-container {
-        padding: 1rem 0.85rem 3rem;
+        padding: 0.9rem 0.75rem 2.8rem;
       }
-      .card-botanical-top {
-        padding: 1.1rem 0.8rem 0;
-      }
+      .card-botanical-top,
       .card-botanical-bottom {
-        padding: 0 0.8rem 1.1rem;
+        display: none;
       }
       .card-inner {
-        padding: 0.35rem 1.45rem 1.7rem;
+        padding: 2.55rem 1.2rem 1.4rem;
+      }
+      .rsvp-inner {
+        padding: 0.35rem 1.2rem 2.6rem;
       }
       .card-cross-wrap {
-        width: 20px;
-        margin: -4.4rem auto 0.9rem;
+        width: 22px;
+        margin: 0 auto 1.25rem;
+      }
+      .guide-eyebrow {
+        font-size: 0.76rem;
+        letter-spacing: 0.15em;
+        margin-bottom: 1.15rem;
+      }
+      .guide-title {
+        font-size: clamp(1rem, 4.15vw, 1.55rem);
+        line-height: 1.62;
+        padding: 0.34em 0.15rem 0.26em;
+        margin: 0 auto 1.25rem;
       }
       .villa-band {
-        padding: 0 1.45rem;
+        padding: 0 1.2rem;
       }
     }
 
     @media (max-width: 520px) {
-      .card-cross-wrap {
-        margin: -3.8rem auto 0.85rem;
-      }
       .link-dot {
         display: none;
       }
