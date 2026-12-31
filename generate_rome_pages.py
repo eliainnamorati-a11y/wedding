@@ -1285,30 +1285,36 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
     .editorial-rsvp-link {{
       display: inline-flex;
       align-items: center;
-      gap: 0.55rem;
+      justify-content: center;
+      gap: 0.65rem;
       text-decoration: none;
       font-family: var(--font-inscription);
-      font-size: 0.86rem;
-      letter-spacing: 0.18em;
+      font-size: 0.98rem;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      font-weight: 500;
-      color: var(--color-ink);
-      padding: 0.4rem 0.15rem 0.35rem;
-      border-bottom: 1px solid var(--color-gold);
-      transition: color 0.25s ease, border-color 0.25s ease;
+      font-weight: 600;
+      color: #786037;
+      background-color: rgba(173, 151, 110, 0.12);
+      padding: 0.85rem 2.25rem;
+      border-top: 1px solid rgba(138, 114, 72, 0.52);
+      border-bottom: 1.5px solid #8A7248;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
     }}
 
     .editorial-rsvp-link:hover {{
-      color: var(--color-gold);
-      border-bottom-color: var(--color-ink);
+      color: #654E2A;
+      background-color: rgba(173, 151, 110, 0.21);
+      border-top-color: #786037;
+      border-bottom-color: #654E2A;
     }}
 
     .editorial-rsvp-link .link-arrow {{
+      font-size: 1.05em;
       transition: transform 0.25s ease;
     }}
 
     .editorial-rsvp-link:hover .link-arrow {{
-      transform: translateX(4px);
+      transform: translateX(5px);
     }}
 
     .secondary-links {{
@@ -1527,6 +1533,11 @@ def render_page(tier: dict, is_subfolder: bool) -> str:
       }}
       .saturday-rsvp-inner {{
         padding: 0.35rem 1.2rem 2.6rem;
+      }}
+      .editorial-rsvp-link {{
+        font-size: 0.9rem;
+        letter-spacing: 0.16em;
+        padding: 0.82rem 1.85rem;
       }}
       .venue-sketch-vignette,
       .spanish-steps-vignette {{
