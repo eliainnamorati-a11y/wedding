@@ -10,14 +10,14 @@
 
   <!-- Link Preview Meta Tags -->
   <meta property="og:title" content="Arrival at St Peter's Basilica · Elia &amp; Daniel">
-  <meta property="og:description" content="Arrival at St Peter's Basilica — Ingresso del Petriano entrance map, arrival time (3:00 PM), Choir Chapel ceremony (3:30 PM), and dress code.">
+  <meta property="og:description" content="Please enter via Ingresso del Petriano by 3:00 PM. Ceremony at 3:30 PM in the Choir Chapel, St Peter's Basilica.">
   <meta property="og:image" content="https://innamorati-meister.com/JPGS/03.jpg">
   <meta property="og:url" content="https://innamorati-meister.com/vatican-entrance.html">
   <meta property="og:type" content="website">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Arrival at St Peter's Basilica · Elia &amp; Daniel">
-  <meta name="twitter:description" content="Arrival at St Peter's Basilica — Ingresso del Petriano entrance map, arrival time (3:00 PM), Choir Chapel ceremony (3:30 PM), and dress code.">
+  <meta name="twitter:description" content="Please enter via Ingresso del Petriano by 3:00 PM. Ceremony at 3:30 PM in the Choir Chapel, St Peter's Basilica.">
   <meta name="twitter:image" content="https://innamorati-meister.com/JPGS/03.jpg">
 
   <link rel="icon" type="image/svg+xml" href="/heart.svg" onerror="this.href='heart.svg'">
@@ -126,7 +126,7 @@
       padding: 1.2rem 1.5rem 3.8rem;
     }
 
-    /* Pure Printed Stationery Card (Zero Outlines) */
+    /* Pure Printed Stationery Card (No Flowers, Zero Outlines) */
     .stationery-card {
       position: relative;
       width: 100%;
@@ -136,37 +136,10 @@
       overflow: hidden;
     }
 
-    .card-botanical-top {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      max-width: 660px;
-      margin: 0 auto;
-      padding: 1.5rem 1.4rem 0;
-      pointer-events: none;
-    }
-
-    .card-botanical-bottom {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      max-width: 660px;
-      margin: 0 auto;
-      padding: 0 1.4rem 1.5rem;
-      pointer-events: none;
-    }
-
-    .botanical-arch-img {
-      width: 100%;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-    }
-
     .card-inner {
       position: relative;
       z-index: 4;
-      padding: 0.2rem 3.2rem 1.6rem;
+      padding: 3.3rem 3.2rem 3.6rem;
       max-width: 660px;
       margin: 0 auto;
     }
@@ -177,12 +150,12 @@
       font-variant-ligatures: none;
       font-feature-settings: "liga" 0, "dlig" 0;
       overflow: visible;
-      font-size: clamp(1rem, 3.65vw, 1.68rem);
+      font-size: clamp(1rem, 3.85vw, 1.82rem);
       line-height: 1.56;
       color: var(--color-gold);
       padding: 0.34em 0.35rem 0.24em;
       white-space: nowrap;
-      margin: -1.15rem auto 1.25rem;
+      margin: 0 auto 1.45rem;
     }
 
     /* Seamless Borderless Map */
@@ -206,7 +179,7 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 0.45rem 0.8rem;
-      margin-bottom: 2.1rem;
+      margin-bottom: 2.35rem;
     }
 
     .editorial-text-link {
@@ -230,32 +203,9 @@
       color: var(--color-gold);
     }
 
-    /* Arrival Notice (Exact PDF Wording) */
-    .arrival-notice {
-      max-width: 460px;
-      margin: 0 auto 2.3rem;
-    }
-
-    .arrival-time-line {
-      font-family: var(--font-inscription);
-      font-size: 0.96rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--color-ink);
-      font-weight: 500;
-      margin-bottom: 0.45rem;
-    }
-
-    .cutoff-line {
-      font-family: var(--font-serif);
-      font-size: 1.14rem;
-      color: var(--color-charcoal);
-      line-height: 1.6;
-    }
-
-    /* Two-Step Arrival Flow (Matching Original PDF) */
+    /* Clear Two-Step Arrival Flow (PDF Details Only) */
     .pdf-steps {
-      max-width: 440px;
+      max-width: 480px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -266,16 +216,53 @@
       width: 100%;
     }
 
+    .arrival-directive {
+      font-family: var(--font-inscription);
+      font-size: 0.94rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-ink);
+      font-weight: 500;
+      line-height: 1.75;
+      margin-bottom: 0.25rem;
+    }
+
+    .arrival-by-time {
+      font-family: var(--font-inscription);
+      font-size: clamp(1.18rem, 3.2vw, 1.38rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-ink);
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+    }
+
+    .cutoff-line {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.14rem;
+      color: var(--color-slate);
+      line-height: 1.55;
+      margin-bottom: 1.15rem;
+    }
+
+    .entrance-address {
+      font-family: var(--font-serif);
+      font-size: 1.14rem;
+      color: var(--color-charcoal);
+      line-height: 1.65;
+    }
+
     .pdf-step-connector {
       width: 1px;
-      height: 28px;
+      height: 30px;
       background: linear-gradient(to bottom, rgba(173, 151, 110, 0.55), rgba(173, 151, 110, 0.25));
-      margin: 1.1rem auto;
+      margin: 1.35rem auto;
     }
 
     .editorial-kicker {
       font-family: var(--font-inscription);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--color-gold-deep);
@@ -309,7 +296,7 @@
 
     .ceremony-time-label {
       font-family: var(--font-inscription);
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--color-slate);
@@ -317,7 +304,7 @@
 
     .ceremony-time-large {
       font-family: var(--font-inscription);
-      font-size: clamp(1.75rem, 4.8vw, 2.2rem);
+      font-size: clamp(1.8rem, 4.8vw, 2.3rem);
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--color-ink);
@@ -330,7 +317,7 @@
       height: 1px;
       background: var(--color-gold);
       opacity: 0.45;
-      margin: 2.25rem auto 2.1rem;
+      margin: 2.3rem auto 2.15rem;
     }
 
     .dress-code-block {
@@ -346,10 +333,6 @@
       .guide-container {
         padding: 0.9rem 0.75rem 2.8rem;
       }
-      .card-botanical-top,
-      .card-botanical-bottom {
-        display: none;
-      }
       .card-inner {
         padding: 2.55rem 1.2rem 2.75rem;
       }
@@ -359,8 +342,12 @@
         padding: 0.34em 0.15rem 0.26em;
         margin: 0 auto 1.35rem;
       }
+      .arrival-directive {
+        font-size: 0.84rem;
+        letter-spacing: 0.13em;
+      }
       .ceremony-time-large {
-        font-size: clamp(1.7rem, 7.2vw, 2.05rem);
+        font-size: clamp(1.75rem, 7.2vw, 2.1rem);
       }
     }
 
@@ -390,10 +377,6 @@
   <main class="guide-container">
 
     <article class="stationery-card">
-      <div class="card-botanical-top" aria-hidden="true">
-        <img src="/assets/images/invitation/botanical_vatican_top.png?v=5" onerror="this.onerror=null;this.src='assets/images/invitation/botanical_vatican_top.png?v=5';" alt="" class="botanical-arch-img">
-      </div>
-
       <div class="card-inner">
         <h1 class="guide-title">Arrival at St Peter's Basilica</h1>
 
@@ -411,18 +394,16 @@
           <a href="https://maps.apple.com/?ll=41.9011,12.4561&amp;q=Ingresso+del+Petriano+Vatican+City" target="_blank" rel="noopener" class="editorial-text-link">Open in Apple Maps</a>
         </div>
 
-        <div class="arrival-notice">
-          <div class="arrival-time-line">Please Arrive by 3:00 PM</div>
-          <p class="cutoff-line">
-            Late entry is not possible<br>
-            for Vatican security reasons.
-          </p>
-        </div>
-
         <div class="pdf-steps">
           <div class="pdf-step">
-            <div class="editorial-kicker">Ingresso del Petriano <span class="no-wrap">(<span class="gold-star">&starf;</span> on the Map)</span></div>
-            <p class="editorial-text">
+            <div class="arrival-directive">
+              Please enter via Ingresso del Petriano <span class="no-wrap">(<span class="gold-star">&starf;</span> on the Map)</span>
+            </div>
+            <div class="arrival-by-time">by 3:00 PM</div>
+            <p class="cutoff-line">
+              Late entry is not possible for Vatican security reasons.
+            </p>
+            <p class="entrance-address">
               Piazza del Sant'Uffizio<br>
               00193 Rome, Italy<br>
               Vatican City Entrance
@@ -452,10 +433,6 @@
             Gentlemen: Dark suits.
           </p>
         </div>
-      </div>
-
-      <div class="card-botanical-bottom" aria-hidden="true">
-        <img src="/assets/images/invitation/botanical_vatican_bottom.png?v=5" onerror="this.onerror=null;this.src='assets/images/invitation/botanical_vatican_bottom.png?v=5';" alt="" class="botanical-arch-img">
       </div>
     </article>
 
